@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minh Quang Data Analytics Agent — DA301 Đề 01</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Data Analytics Agent — Công ty Bán lẻ Công nghệ Minh Quang (DA301 Đề 01)</h1>
+        <p>Câu hỏi quản trị: "Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV?"</p>
+      </div>
+      <div class="session-pill" id="sessionPill">
+        <span class="dot"></span>
+        <span id="sessionLabel">Sẵn sàng thực thi thực tế (Zero Hardcoding)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4 Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab1">1. Dữ liệu & Điều phối Agent</button>
+      <button class="tab-btn" data-tab="tab2">2. Chất lượng dữ liệu & EDA</button>
+      <button class="tab-btn" data-tab="tab3">3. Chẩn đoán KPI & Lợi nhuận gộp Q3–Q4</button>
+      <button class="tab-btn" data-tab="tab4">4. Tải sản phẩm & Nhật ký kiểm thử</button>
+    </nav>
+
+    <!-- ===================== TAB 1: ORCHESTRATOR ===================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <h2>Chọn nguồn dữ liệu & Kích hoạt Agent (Chạy thực tế theo phiên)</h2>
+        <div class="source-options">
+          <label class="source-box selected" id="optDe01">
+            <input type="radio" name="dataSource" value="de01" checked />
+            <strong>(a) Bộ dữ liệu chuẩn Đề 01 (48,480 dòng thô + 72,202 sự kiện)</strong>
+            <p class="small-note">Đọc READ-ONLY từ source_A.csv, source_B.csv và các bảng danh mục/bổ sung; làm tròn Decimal ROUND_HALF_UP.</p>
+          </label>
+          <label class="source-box" id="optUpload">
+            <input type="radio" name="dataSource" value="upload" />
+            <strong>(b) Tải lên tệp CSV giao dịch mới từ máy giảng viên</strong>
+            <p class="small-note">Hỗ trợ cả schema chuẩn (source_A) lẫn tiền tố src_* (source_B); tự động kiểm tra đủ 12 cột bắt buộc.</p>
+            <input type="file" id="csvFileInput" accept=".csv" />
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnRunAgent">▶ Kích hoạt Agent chạy 4 Skills</button>
+          <button class="btn btn-teal" id="btnReplay2x">↻ Chạy thử replay_batch.csv (2 lần liên tiếp)</button>
+          <button class="btn btn-danger" id="btnSimulateMissing">⚠ Giả lập lỗi thiếu cột bắt buộc</button>
+        </div>
+
+        <div id="orchestratorAlert"></div>
+      </div>
+
+      <!-- 4 Skills Stepper -->
+      <div class="card">
+        <h2>Tiến trình thực thi 4 Skills độc lập <span id="timingBadge" class="badge badge-wait">Chưa chạy</span></h2>
+        <div class="stepper">
+          <div class="step-item" id="step-data_prep">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Skill 1: Data Prep</strong>
+              <span class="badge badge-wait" id="st-data_prep">CHỜ</span>
+            </div>
+            <p class="small-note">Ánh xạ schema, khử trùng, cách ly, chống fan-out</p>
+          </div>
+          <div class="step-item" id="step-eda">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Skill 2: EDA</strong>
+              <span class="badge badge-wait" id="st-eda">CHỜ</span>
+            </div>
+            <p class="small-note">Thống kê COMPLETED (ddof=1), tương quan, ngoại lai</p>
+          </div>
+          <div class="step-item" id="step-kpi">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Skill 3: KPI</strong>
+              <span class="badge badge-wait" id="st-kpi">CHỜ</span>
+            </div>
+            <p class="small-note">5 KPI chung + 1 KPI riêng bảo hành (ratio-of-sums)</p>
+          </div>
+          <div class="step-item" id="step-diagnosis">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Skill 4: Diagnosis</strong>
+              <span class="badge badge-wait" id="st-diagnosis">CHỜ</span>
+            </div>
+            <p class="small-note">Phân rã Q3→Q4 theo 4 chiều độc lập (lệch 0 VNĐ)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Quality Gates -->
+      <div class="card">
+        <h2>Trạng thái 4 Chốt kiểm tra chất lượng (Quality Gates / Human-in-the-Loop)</h2>
+        <div class="grid-4">
+          <div class="metric-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="metric-label">Gate 1: Schema & Số dòng</span>
+              <span class="badge badge-wait" id="gate1Badge">CHỜ</span>
+            </div>
+            <div class="metric-sub" id="gate1Text" style="margin-top:8px;">Đối soát raw == clean + quarantine + duplicates</div>
+          </div>
+          <div class="metric-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="metric-label">Gate 2: Chống Fan-out</span>
+              <span class="badge badge-wait" id="gate2Badge">CHỜ</span>
+            </div>
+            <div class="metric-sub" id="gate2Text" style="margin-top:8px;">Số dòng & tổng doanh thu trước/sau nối khớp 0 VNĐ</div>
+          </div>
+          <div class="metric-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="metric-label">Gate 3: Phân rã Q3–Q4</span>
+              <span class="badge badge-wait" id="gate3Badge">CHỜ</span>
+            </div>
+            <div class="metric-sub" id="gate3Text" style="margin-top:8px;">Tổng ΔGP trên từng chiều khớp chính xác 0 VNĐ</div>
+          </div>
+          <div class="metric-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="metric-label">Gate 4: Replay 2 lần</span>
+              <span class="badge badge-wait" id="gate4Badge">CHỜ</span>
+            </div>
+            <div class="metric-sub" id="gate4Text" style="margin-top:8px;">Idempotency Lần 1 == Lần 2 & tháng 01/2026 = NA</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Quick Demo Results Area (Replay 2x & Fail-safe) -->
+      <div id="replayResultCard" class="card" style="display:none;">
+        <h2>Kết quả kiểm thử trực tiếp: Nạp lại <code>replay_batch.csv</code> 2 lần liên tiếp (Idempotency) <span class="badge badge-pass" id="replayBadge">PASS</span></h2>
+        <div class="table-wrap" id="replayTableWrap"></div>
+      </div>
+
+      <div id="failsafeResultCard" class="card" style="display:none;">
+        <h2>Kết quả kiểm thử Fail-safe: Giả lập lỗi thiếu cột bắt buộc</h2>
+        <div id="failsafeBody"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: DATA QUALITY & EDA ===================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <h2>Đối soát Zero-Deletion & Chất lượng dữ liệu (Gate 1 & Gate 2)</h2>
+        <div class="grid-4" id="dqCards">
+          <div class="metric-tile"><div class="metric-label">Tổng giao dịch thô</div><div class="metric-value" id="dqRaw">—</div><div class="metric-sub">source_A + source_B</div></div>
+          <div class="metric-tile"><div class="metric-label">Sạch (clean.csv)</div><div class="metric-value" id="dqClean">—</div><div class="metric-sub" id="dqOutliers">Giữ ngoại lai hợp lệ</div></div>
+          <div class="metric-tile"><div class="metric-label">Cách ly (quarantine.csv)</div><div class="metric-value" id="dqQuar">—</div><div class="metric-sub">Không tự điền giá/mã/ngày</div></div>
+          <div class="metric-tile"><div class="metric-label">Trùng lặp (duplicates.csv)</div><div class="metric-value" id="dqDup">—</div><div class="metric-sub" id="dqDiff">Sai lệch đối soát = —</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <h3>Phân loại lỗi cách ly (quarantine_reason)</h3>
+            <div class="table-wrap" id="quarReasonTable"></div>
+          </div>
+          <div>
+            <h3>Thống kê mô tả doanh thu COMPLETED (quy ước <code>ddof = 1</code>)</h3>
+            <div class="table-wrap" id="edaDescTable"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Biểu đồ 1: Phân phối doanh thu giao dịch COMPLETED (Mean vs. Median)</h3>
+          <div id="chartEda1" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <h3>Biểu đồ 2: Diễn biến Doanh thu, Lợi nhuận gộp & Chiết khấu theo tháng 2025</h3>
+          <div id="chartEda2" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Biểu đồ 3: Biên lợi nhuận gộp tổng SUM(g)/SUM(r) theo Nhóm SP & Kênh bán</h3>
+          <div id="chartEda3" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <h3>Biểu đồ 4: Quan hệ discount_rate vs. gross_margin (<span id="corrBadgeText">—</span>)</h3>
+          <div id="chartEda4" class="chart-box"></div>
+          <div class="alert alert-info" style="margin-top:8px;">
+            <strong>Giải thích chọn Spearman ρ:</strong> <code>discount_rate</code> rời rạc theo 12 bậc, <code>gross_margin</code> lệch trái mạnh có điểm âm và quan hệ đại số lõm phi tuyến. Lưu ý: tương quan mạnh không đồng nghĩa nhân quả đơn biến.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: KPI & DIAGNOSIS Q3 vs Q4 ===================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <h2>Bộ 6 KPI chuẩn năm 2025 & Biến động Q3 → Q4/2025 <span class="badge badge-pass">Ratio-of-Sums | Mẫu số 0 → NA</span></h2>
+        <div class="grid-3" id="kpiCards"></div>
+        <div class="table-wrap" style="margin-top:14px;" id="kpiQ3Q4Table"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Phân rã biến động Lợi nhuận gộp Q3 → Q4/2025</span>
+          <span class="badge badge-pass" id="gate3DiffBadge">Gate 3: Sai lệch = 0 VNĐ</span>
+        </h2>
+        <div class="btn-row" style="margin-top:4px;margin-bottom:12px;">
+          <button class="btn btn-dim active" data-dim="channel">Chiều 2: Kênh bán (channel)</button>
+          <button class="btn btn-dim" data-dim="category">Chiều 3: Nhóm sản phẩm (category)</button>
+          <button class="btn btn-dim" data-dim="region">Chiều 1B: Vùng (region)</button>
+          <button class="btn btn-dim" data-dim="store">Chiều 1A: 30 Cửa hàng (store)</button>
+          <button class="btn btn-dim" data-dim="segment">Chiều 4: Phân khúc KH (segment)</button>
+          <button class="btn btn-dim" data-dim="channel_category">Ma trận Kênh × Nhóm SP</button>
+        </div>
+
+        <div class="alert alert-warn" style="margin-top:0;margin-bottom:12px;">
+          <strong>Nguyên tắc kiểm toán đối soát:</strong> Trong <strong>mỗi chiều độc lập</strong>, tổng <code>ΔGP</code> của các nhóm khớp chính xác <strong>0 VNĐ</strong> với biến động toàn công ty (<code>-9,256,498,650 VNĐ</code>). <strong>TUYỆT ĐỐI KHÔNG cộng % đóng góp của hai chiều khác nhau thành một tổng.</strong>
+        </div>
+
+        <div class="grid-2">
+          <div><div id="chartDiagWaterfall" class="chart-box"></div></div>
+          <div><div id="chartDiagDrivers" class="chart-box"></div></div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px;" id="diagTableWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>KPI Riêng Mục 5: Tỷ lệ giao dịch có liên hệ bảo hành (SUPPORT) theo Nhóm sản phẩm</h2>
+        <div class="table-wrap" id="warrantyTableWrap"></div>
+        <div class="alert alert-danger" style="margin-top:12px;">
+          <strong>Giới hạn diễn giải bắt buộc (DATA_DICTIONARY Mục 3):</strong>
+          (1) Liên hệ bảo hành (<code>SUPPORT</code>) <strong>KHÔNG đồng nghĩa trực tiếp với lỗi sản phẩm</strong> (bao gồm hỏi hướng dẫn cài đặt, kích hoạt bảo hành, chênh lệch <code>warranty_days</code> và độ trễ phát sinh ở đơn cuối Q4).
+          (2) <code>event_score</code> (1–5) là <strong>điểm giả lập tiến trình/phản hồi</strong>, tuyệt đối <strong>KHÔNG dùng để đánh giá chất lượng nhân viên</strong>; giao dịch không có sự kiện giữ <code>event_score_mean = NA</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: DOWNLOADS & QA LOGS ===================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="card">
+        <h2>Tải xuống sản phẩm kết quả của phiên chạy hiện tại <span id="dlSessionBadge" class="badge badge-wait">Chưa có phiên</span></h2>
+        <p class="small-note" style="margin-bottom:12px;">Mọi tệp được tạo thật từ phiên chạy hiện tại trong thư mục cách ly theo session (tách biệt tuyệt đối dữ liệu gốc) và tải xuống qua Streaming API.</p>
+        <div class="download-grid" id="downloadButtons"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hồ sơ Kiểm thử Tự động & Đối soát Độc lập (Task 5 QA Evidence)</h2>
+        <div class="grid-2">
+          <div>
+            <h3>1. Kết quả 10 Test Case <code>pytest</code> (<code>pytest_output.txt</code>)</h3>
+            <pre class="log-box" id="qaPytestLog">Đang tải bằng chứng kiểm thử...</pre>
+          </div>
+          <div>
+            <h3>2. Benchmark thời gian 2 lần chạy full 48,480 dòng (<code>runtime_benchmark.json</code>)</h3>
+            <div class="table-wrap" id="qaBenchmarkTable"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <h3>3. Bảng đối soát độc lập 6 KPI (18 phép kiểm tra — <code>independent_kpi_diff.csv</code>, thuần Python stdlib)</h3>
+          <div class="table-wrap" id="qaIndependentTable"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

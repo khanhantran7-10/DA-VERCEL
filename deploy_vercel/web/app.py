@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""
+web/app.py
+
+FastAPI Web Application & API cho Data Analytics Agent — Cong ty Minh Quang (De 01).
+Chay duoc ca tren Vercel Serverless (qua api/index.py) va chay cuc bo (uvicorn web.app:app).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterator
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+from web.engine import (
+    AgentGateHaltError,
+    SESSIONS_ROOT,
+    load_task5_qa_evidence,
+    run_full_agent_session,
+    run_missing_column_failsafe_demo,
+    run_replay_2x_demo,
+)
+
+WEB_DIR = Path(__file__).resolve().parent
+STATIC_DIR = WEB_DIR / "static"
+
+ALLOWED_DOWNLOAD_FILES = {
+    "clean.csv",
+    "quarantine.csv",
+    "duplicates.csv",
+    "kpi_2025_summary.csv",
+    "kpi_q3_vs_q4.csv",
+    "gp_decomp_store.csv",
+    "gp_decomp_region.csv",
+    "gp_decomp_channel.csv",
+    "gp_decomp_category.csv",
+    "gp_decomp_segment.csv",
+    "gp_decomp_channel_category.csv",
+    "warranty_by_category.csv",
+    "session_report.md",
+}
+
+app = FastAPI(
+    title="Minh Quang Data Analytics Agent (DA301 Đề 01)",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/")
+def serve_index() -> FileResponse:
+    return FileResponse(str(STATIC_DIR / "index.html"))
+
+
+@app.get("/api/health")
+def health_check() -> dict[str, str]:
+    return {"status": "ok", "engine": "pure-python-decimal-round-half-up"}
+
+
+@app.post("/api/run")
+def api_run_default() -> JSONResponse:
+    try:
+        result = run_full_agent_session(mode="de01")
+        return JSONResponse(content=result)
+    except AgentGateHaltError as exc:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "ok": False,
+                "gate": exc.gate,
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            },
+        )
+
+
+@app.post("/api/run-upload")
+async def api_run_upload(file: UploadFile = File(...)) -> JSONResponse:
+    raw_bytes = await file.read()
+    try:
+        csv_text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        csv_text = raw_bytes.decode("latin-1", errors="replace")
+
+    try:
+        result = run_full_agent_session(
+            mode="upload",
+            uploaded_csv_text=csv_text,
+            uploaded_filename=file.filename or "uploaded.csv",
+        )
+        return JSONResponse(content=result)
+    except AgentGateHaltError as exc:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "ok": False,
+                "gate": exc.gate,
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            },
+        )
+
+
+@app.post("/api/replay-2x")
+def api_replay_2x() -> JSONResponse:
+    result = run_replay_2x_demo()
+    return JSONResponse(content=result)
+
+
+@app.post("/api/simulate-missing-column")
+def api_simulate_missing_column(prior_session_id: str | None = Form(default=None)) -> JSONResponse:
+    result = run_missing_column_failsafe_demo(prior_session_id=prior_session_id)
+    return JSONResponse(content=result)
+
+
+@app.get("/api/qa-summary")
+def api_qa_summary() -> JSONResponse:
+    return JSONResponse(content=load_task5_qa_evidence())
+
+
+def _file_chunk_iterator(path: Path, chunk_size: int = 65536) -> Iterator[bytes]:
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(chunk_size)
+            if not chunk:
+                break
+            yield chunk
+
+
+@app.get("/api/download/{session_id}/{filename}")
+def api_download_artifact(session_id: str, filename: str) -> StreamingResponse:
+    if filename not in ALLOWED_DOWNLOAD_FILES:
+        raise HTTPException(status_code=400, detail=f"Tệp không hợp lệ: {filename}")
+    if not session_id.replace("_", "").isalnum():
+        raise HTTPException(status_code=400, detail="Mã phiên không hợp lệ.")
+
+    target = SESSIONS_ROOT / session_id / filename
+    # Fallback stateless tren Vercel: neu cold start lam mat /tmp, tai tao dung bo De 01 cho session nay
+    if not target.exists():
+        run_full_agent_session(mode="de01", session_id=session_id)
+
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy tệp {filename} trong phiên {session_id}.")
+
+    media_type = "text/markdown; charset=utf-8" if filename.endswith(".md") else "text/csv; charset=utf-8"
+    return StreamingResponse(
+        _file_chunk_iterator(target),
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
