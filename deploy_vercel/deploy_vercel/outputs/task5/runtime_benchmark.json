@@ -1,0 +1,55 @@
+{
+  "dataset_rows_raw": 48480,
+  "events_rows_raw": 72202,
+  "python_version": "3.12.10",
+  "run_1": {
+    "run_number": 1,
+    "timestamp_local": "2026-12-04T09:24:24",
+    "stage_seconds": {
+      "data_prep_skill": 13.257,
+      "eda_skill": 6.538,
+      "kpi_skill": 1.874,
+      "diagnosis_skill": 4.183
+    },
+    "total_seconds": 25.853,
+    "output_sha256": {
+      "outputs/task2/clean.csv": "a1ad2bc0497d346206e9eccd0ac1cbfbadd61ff7f4039cd0bb6e53dfc763ad5c",
+      "outputs/task2/quarantine.csv": "f58fd5919e5c54d9c35c886f673b54db98aca500bebafb6a502cc7f6f1c0ae86",
+      "outputs/task2/duplicates.csv": "0505e35dcfd864d39fa83867063388b6fb0ebc3c6984f9403e27493a62917e5c",
+      "outputs/task2/master_transactions.csv": "d8e5cc7a21fad6a04d5d75062b0034e036e4b49d118cefd30f67683b0d57d3f2",
+      "outputs/task2/monthly_unit_vs_target.csv": "fa3be4ebc972559b2d57cb568100989110859f141244d377f26e6a5b4a99b6a5",
+      "outputs/task3/descriptive_stats_completed.csv": "697c4b4a1a02cb3bde30a54e8ea1647a0a00cf060cd579b448965753cc6d9f3f",
+      "outputs/task4/kpi_2025_summary.csv": "d5817694e1966c606d754856c96e027e2397e5af9db11cb84865031b068ee174",
+      "outputs/task4/kpi_q3_vs_q4.csv": "f61d95c724ae89021a562fa56a171b946e8b2cf5f1212c8007d6190e395b388d",
+      "outputs/task4/gp_decomp_store.csv": "b5d99a4eb8899373187e89d1e993cddb974d5394442f09447aef7ee51e3fdd3b",
+      "outputs/task4/gp_decomp_channel.csv": "6af7384a6fb0f9376ab11c3fcba0b97198ed24941d0947bcfd6cb68ba750404c",
+      "outputs/task4/gp_decomp_category.csv": "81ee10392d4bebc1bf2dacb435812681831d9e26a1d31ea5afb15de59cf0236c"
+    }
+  },
+  "run_2": {
+    "run_number": 2,
+    "timestamp_local": "2026-12-04T09:24:43",
+    "stage_seconds": {
+      "data_prep_skill": 5.87,
+      "eda_skill": 6.462,
+      "kpi_skill": 1.764,
+      "diagnosis_skill": 3.904
+    },
+    "total_seconds": 18.0,
+    "output_sha256": {
+      "outputs/task2/clean.csv": "a1ad2bc0497d346206e9eccd0ac1cbfbadd61ff7f4039cd0bb6e53dfc763ad5c",
+      "outputs/task2/quarantine.csv": "f58fd5919e5c54d9c35c886f673b54db98aca500bebafb6a502cc7f6f1c0ae86",
+      "outputs/task2/duplicates.csv": "0505e35dcfd864d39fa83867063388b6fb0ebc3c6984f9403e27493a62917e5c",
+      "outputs/task2/master_transactions.csv": "d8e5cc7a21fad6a04d5d75062b0034e036e4b49d118cefd30f67683b0d57d3f2",
+      "outputs/task2/monthly_unit_vs_target.csv": "fa3be4ebc972559b2d57cb568100989110859f141244d377f26e6a5b4a99b6a5",
+      "outputs/task3/descriptive_stats_completed.csv": "697c4b4a1a02cb3bde30a54e8ea1647a0a00cf060cd579b448965753cc6d9f3f",
+      "outputs/task4/kpi_2025_summary.csv": "d5817694e1966c606d754856c96e027e2397e5af9db11cb84865031b068ee174",
+      "outputs/task4/kpi_q3_vs_q4.csv": "f61d95c724ae89021a562fa56a171b946e8b2cf5f1212c8007d6190e395b388d",
+      "outputs/task4/gp_decomp_store.csv": "b5d99a4eb8899373187e89d1e993cddb974d5394442f09447aef7ee51e3fdd3b",
+      "outputs/task4/gp_decomp_channel.csv": "6af7384a6fb0f9376ab11c3fcba0b97198ed24941d0947bcfd6cb68ba750404c",
+      "outputs/task4/gp_decomp_category.csv": "81ee10392d4bebc1bf2dacb435812681831d9e26a1d31ea5afb15de59cf0236c"
+    }
+  },
+  "deterministic_reproducibility_sha256_match": true,
+  "total_seconds_diff_run2_minus_run1": -7.853
+}

@@ -1,0 +1,40 @@
+{
+  "replay_file": "C:\\Users\\Admin\\OneDrive - ptit.edu.vn\\DA GIỮA KÌ\\replay_batch.csv",
+  "baseline_2025_clean_rows": 45120,
+  "replay_batch_rows": 1050,
+  "run_1": {
+    "clean_rows": 46120,
+    "quarantine_rows": 0,
+    "duplicate_rows": 50,
+    "valid_record_ids_count": 46120,
+    "valid_record_ids_sha256": "1508c27a47a48e9633653ecb0aa3fabced486f71c79e2833883c9cd45dba5afb",
+    "total_revenue_vnd": 500382755425,
+    "total_gross_profit_vnd": 75696542425,
+    "jan2026_tx_count": 1000,
+    "jan2026_revenue_vnd": 10937444625,
+    "jan2026_all_targets_na": true,
+    "jan2026_all_attainment_na": true,
+    "jan2026_all_events_zero_and_score_na": true
+  },
+  "run_2": {
+    "clean_rows": 46120,
+    "quarantine_rows": 0,
+    "duplicate_rows": 1050,
+    "valid_record_ids_count": 46120,
+    "valid_record_ids_sha256": "1508c27a47a48e9633653ecb0aa3fabced486f71c79e2833883c9cd45dba5afb",
+    "total_revenue_vnd": 500382755425,
+    "total_gross_profit_vnd": 75696542425,
+    "jan2026_tx_count": 1000,
+    "jan2026_revenue_vnd": 10937444625,
+    "jan2026_all_targets_na": true,
+    "jan2026_all_attainment_na": true,
+    "jan2026_all_events_zero_and_score_na": true
+  },
+  "idempotency_checks": {
+    "same_valid_record_id_set": true,
+    "diff_clean_rows": 0,
+    "diff_total_revenue_vnd": 0,
+    "diff_total_gross_profit_vnd": 0,
+    "historical_2025_untouched": true
+  }
+}

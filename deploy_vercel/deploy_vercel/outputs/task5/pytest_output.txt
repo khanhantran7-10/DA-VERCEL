@@ -1,0 +1,18 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\OneDrive - ptit.edu.vn\DA GIỮA KÌ
+collecting ... collected 10 items
+
+tests/test_agent_pipeline.py::test_01a_standardization_and_source_b_mapping PASSED [ 10%]
+tests/test_agent_pipeline.py::test_01b_round_half_up_decimal_precision PASSED [ 20%]
+tests/test_agent_pipeline.py::test_02a_equivalent_duplicates_routed_to_duplicates_csv PASSED [ 30%]
+tests/test_agent_pipeline.py::test_02b_conflicting_duplicates_halt_and_isolate PASSED [ 40%]
+tests/test_agent_pipeline.py::test_03_quarantine_rules_no_imputation_and_reconciliation PASSED [ 50%]
+tests/test_agent_pipeline.py::test_04_valid_outliers_retained_and_flagged PASSED [ 60%]
+tests/test_agent_pipeline.py::test_05_join_anti_fanout_and_events_na_isolation PASSED [ 70%]
+tests/test_agent_pipeline.py::test_06_kpi_formulas_and_zero_denominator_returns_na PASSED [ 80%]
+tests/test_agent_pipeline.py::test_07_replay_batch_idempotency_two_runs_and_jan2026_na PASSED [ 90%]
+tests/test_agent_pipeline.py::test_08_missing_mandatory_column_failsafe_preserves_prior_outputs PASSED [100%]
+
+============================= 10 passed in 36.70s =============================
