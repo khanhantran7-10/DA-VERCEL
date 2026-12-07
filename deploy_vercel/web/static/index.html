@@ -3,263 +3,762 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minh Quang Data Analytics Agent — DA301 Đề 01</title>
+  <title>MinhQuang AI — Data Analytics Agent (DA301 Đề 01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>Data Analytics Agent — Công ty Bán lẻ Công nghệ Minh Quang (DA301 Đề 01)</h1>
-        <p>Câu hỏi quản trị: "Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV?"</p>
+  <!-- Ethereal Aurora Light-Blue Ambient Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="aurora-beam beam-1"></div>
+    <div class="aurora-beam beam-2"></div>
+  </div>
+
+  <!-- Main Glassmorphic Shell -->
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===================== LEFT GLASS SIDEBAR ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="5.5" r="2.6" fill="#635bff" />
+            <circle cx="26.8" cy="9.2" r="2.4" fill="#7c6eff" />
+            <circle cx="30.5" cy="18" r="2.4" fill="#56b4e9" />
+            <circle cx="26.8" cy="26.8" r="2.4" fill="#34d399" />
+            <circle cx="18" cy="30.5" r="2.4" fill="#4ade80" />
+            <circle cx="9.2" cy="26.8" r="2.4" fill="#60a5fa" />
+            <circle cx="5.5" cy="18" r="2.4" fill="#818cf8" />
+            <circle cx="9.2" cy="9.2" r="2.4" fill="#a78bfa" />
+            <circle cx="18" cy="11.5" r="1.7" fill="#635bff" opacity="0.55" />
+            <circle cx="24.5" cy="18" r="1.7" fill="#38bdf8" opacity="0.55" />
+            <circle cx="18" cy="24.5" r="1.7" fill="#34d399" opacity="0.55" />
+            <circle cx="11.5" cy="18" r="1.7" fill="#8b7cf6" opacity="0.55" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MinhQuang<span class="brand-accent">AI</span></span>
+          <span class="brand-sub">DA301 · Đề 01 Agent</span>
+        </div>
       </div>
-      <div class="session-pill" id="sessionPill">
-        <span class="dot"></span>
-        <span id="sessionLabel">Sẵn sàng thực thi thực tế (Zero Hardcoding)</span>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Điều hướng bảng điều khiển">
+        <button class="nav-item active" data-tab="tab1">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.8" />
+            <rect x="14" y="3" width="7" height="7" rx="1.8" />
+            <rect x="3" y="14" width="7" height="7" rx="1.8" />
+            <rect x="14" y="14" width="7" height="7" rx="1.8" />
+          </svg>
+          <span>Tổng quan (Overview)</span>
+        </button>
+
+        <div class="nav-group-label">PHÂN TÍCH (4 SKILLS)</div>
+        <button class="nav-item" data-tab="tab2">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round" />
+          </svg>
+          <span>Chất lượng &amp; EDA</span>
+        </button>
+        <button class="nav-item" data-tab="tab3">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19V5M4 19h16M8 15l3-4 4 2 5-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>KPI &amp; Phân rã Q3–Q4</span>
+        </button>
+        <button class="nav-item" data-tab="tab3" data-scroll="warrantyCard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" stroke-linejoin="round" />
+            <path d="M9.5 12.2l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Bảo hành (SUPPORT)</span>
+        </button>
+
+        <div class="nav-group-label">KIỂM ĐỊNH &amp; VẬN HÀNH</div>
+        <button class="nav-item" id="navReplayTrigger" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Replay 2x (Gate 4)</span>
+        </button>
+        <button class="nav-item" id="navFailsafeTrigger" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 9v4m0 4h.01M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Giả lập Fail-safe</span>
+        </button>
+
+        <div class="nav-group-label">SẢN PHẨM &amp; HỆ THỐNG</div>
+        <button class="nav-item" data-tab="tab4">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Tải sản phẩm &amp; QA</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-card">
+          <div class="engine-top">
+            <span class="live-badge"><span class="live-dot"></span>Live Engine</span>
+            <span class="engine-ver">0 VNĐ Diff</span>
+          </div>
+          <div class="engine-meta" id="sidebarSessionMeta">Chưa chạy phiên · Pure Python Decimal</div>
+        </div>
       </div>
+    </aside>
+
+    <!-- ===================== MAIN WORKSPACE ===================== -->
+    <div class="workspace">
+      <!-- Top Utility Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input type="text" id="globalSearch" placeholder="Tìm cửa hàng, kênh, nhóm sản phẩm, KPI..." autocomplete="off" />
+            <kbd class="kbd-chip">⌘K</kbd>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Session pill: ONLY visible when hasResult === true -->
+          <div class="session-pill is-hidden" id="sessionPill">
+            <span class="live-dot"></span>
+            <span id="sessionLabel">Phiên chạy thật</span>
+          </div>
+
+          <!-- Export Report Dropdown Menu (Outline secondary button, hidden when hasResult === false) -->
+          <div class="export-menu-wrap is-hidden" id="topExportWrap">
+            <button class="btn btn-outline-accent btn-sm" id="btnExportMenuTop" type="button" aria-expanded="false">
+              <span>📄 Xuất Báo cáo (.docx / PDF)</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="export-dropdown" id="topExportDropdown">
+              <button type="button" class="export-opt" id="btnExportDocxTop">📄 Xuất Báo cáo Word (.docx) + 8 ảnh 2x</button>
+              <button type="button" class="export-opt" id="btnExportPdfTop">🖨 Xuất Báo cáo PDF / In khổ A4</button>
+            </div>
+          </div>
+
+          <!-- Reset Session button (hidden when hasResult === false) -->
+          <button class="btn btn-outline-muted btn-sm is-hidden" id="btnResetSession" type="button" title="Xóa phiên hiện tại và quay về trạng thái khởi tạo trống">
+            <span>↺ Xóa phiên (Reset)</span>
+          </button>
+
+          <!-- Primary CTA: Run Agent -->
+          <button class="btn btn-primary btn-sm" id="btnQuickRun" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            <span>Chạy Agent</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Export Status Toast (shown while exporting) -->
+      <div class="export-toast is-hidden" id="exportToastBar">
+        <span id="exportToastMsg">Đang xử lý báo cáo...</span>
+      </div>
+
+      <!-- ===================== TAB 1: OVERVIEW ===================== -->
+      <section id="tab1" class="tab-panel active">
+        <!-- ZERO-DATA LAUNCHER / COMPACT CONTROL BAR -->
+        <article class="glass-card launcher-card" id="launcherCard">
+          <div class="launcher-header">
+            <div class="launcher-brand-chip">DA301 · ĐỀ 01 · ZERO HARDCODING</div>
+            <h1 class="launcher-title">MinhQuang AI Agent — Chẩn đoán Biên Lợi nhuận Bán lẻ Công nghệ</h1>
+            <p class="launcher-sub">
+              Câu hỏi quản trị: <em>"Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV?"</em>
+            </p>
+          </div>
+
+          <div class="source-options">
+            <label class="source-box selected" id="optDe01">
+              <div class="source-head">
+                <input type="radio" name="dataSource" value="de01" checked />
+                <strong>(a) Bộ dữ liệu chuẩn Đề 01 — 48,480 dòng</strong>
+              </div>
+              <p class="small-note">Đọc READ-ONLY từ <code>source_A.csv</code>, <code>source_B.csv</code> + 72,202 sự kiện; làm tròn <code>Decimal(ROUND_HALF_UP)</code>.</p>
+            </label>
+            <label class="source-box" id="optUpload">
+              <div class="source-head">
+                <input type="radio" name="dataSource" value="upload" />
+                <strong>(b) Upload tệp CSV mới từ máy giảng viên</strong>
+              </div>
+              <p class="small-note">Hỗ trợ schema chuẩn hoặc tiền tố <code>src_*</code>; tự động kiểm tra đủ 12 cột bắt buộc.</p>
+              <input type="file" id="csvFileInput" accept=".csv" class="file-input" />
+            </label>
+          </div>
+
+          <div class="launcher-actions">
+            <button class="btn btn-primary btn-lg" id="btnRunAgent" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              <span>Chạy Agent</span>
+            </button>
+            <button class="btn btn-mint" id="btnReplay2x" type="button">↻ Chạy thử Replay 2x</button>
+            <button class="btn btn-rose" id="btnSimulateMissing" type="button">⚠ Giả lập thiếu cột</button>
+          </div>
+
+          <div id="orchestratorAlert"></div>
+        </article>
+
+        <!-- Dynamic Demo Cards (Replay 2x & Fail-safe) -->
+        <article id="replayResultCard" class="glass-card is-hidden">
+          <div class="card-head">
+            <h2 class="card-title">Kiểm thử Idempotency: Nạp lại <code>replay_batch.csv</code> 2 lần liên tiếp</h2>
+            <span class="badge badge-pass" id="replayBadge">PASS</span>
+          </div>
+          <div class="table-wrap" id="replayTableWrap"></div>
+        </article>
+
+        <article id="failsafeResultCard" class="glass-card is-hidden">
+          <div class="card-head">
+            <h2 class="card-title">Kiểm thử Fail-safe: Giả lập lỗi thiếu cột bắt buộc</h2>
+            <span class="badge badge-stop">STOP / HALT</span>
+          </div>
+          <div id="failsafeBody"></div>
+        </article>
+
+        <!-- ==================================================================
+             RESULTS CONTAINER (STRICTLY HIDDEN ON INITIAL ZERO-DATA LOAD!)
+             4-TIER FLOW: SKILLS/GATES -> 4 CLEAN KPIS -> TABLES/LOGS -> CHARTS
+             ================================================================== -->
+        <div id="overviewResultsRoot" class="results-flow is-hidden">
+
+          <!-- ========== TẦNG 1: 4 SKILLS & 4 QUALITY GATES ========== -->
+          <article class="glass-card tier1-card">
+            <div class="tier1-head">
+              <div class="tier1-title-group">
+                <span class="tier-tag">TẦNG 1</span>
+                <h2 class="card-title">Tiến trình 4 Skills &amp; 4 Chốt kiểm tra (Quality Gates)</h2>
+              </div>
+              <span id="timingBadge" class="badge badge-pass">Tổng —s</span>
+            </div>
+
+            <div class="skills-bar">
+              <div class="skill-pill" id="step-data_prep">
+                <span class="skill-name">1. Data Prep</span>
+                <span class="badge badge-wait" id="st-data_prep">CHỜ</span>
+              </div>
+              <div class="skill-pill" id="step-eda">
+                <span class="skill-name">2. EDA</span>
+                <span class="badge badge-wait" id="st-eda">CHỜ</span>
+              </div>
+              <div class="skill-pill" id="step-kpi">
+                <span class="skill-name">3. KPI</span>
+                <span class="badge badge-wait" id="st-kpi">CHỜ</span>
+              </div>
+              <div class="skill-pill" id="step-diagnosis">
+                <span class="skill-name">4. Diagnosis</span>
+                <span class="badge badge-wait" id="st-diagnosis">CHỜ</span>
+              </div>
+            </div>
+
+            <div class="gates-strip">
+              <div class="gate-chip">
+                <div class="gate-chip-top"><span>Gate 1: Schema &amp; Dòng</span><span class="badge badge-wait" id="gate1Badge">CHỜ</span></div>
+                <div class="gate-chip-desc" id="gate1Text">raw == clean + quarantine + duplicates</div>
+              </div>
+              <div class="gate-chip">
+                <div class="gate-chip-top"><span>Gate 2: Chống Fan-out</span><span class="badge badge-wait" id="gate2Badge">CHỜ</span></div>
+                <div class="gate-chip-desc" id="gate2Text">Số dòng &amp; doanh thu khớp 0 VNĐ</div>
+              </div>
+              <div class="gate-chip">
+                <div class="gate-chip-top"><span>Gate 3: Phân rã Q3–Q4</span><span class="badge badge-wait" id="gate3Badge">CHỜ</span></div>
+                <div class="gate-chip-desc" id="gate3Text">Tổng ΔGP từng chiều khớp 0 VNĐ</div>
+              </div>
+              <div class="gate-chip">
+                <div class="gate-chip-top"><span>Gate 4: Replay 2 lần</span><span class="badge badge-wait" id="gate4Badge">CHỜ</span></div>
+                <div class="gate-chip-desc" id="gate4Text">Idempotency Lần 1 == Lần 2 · 2026-01 = NA</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ========== TẦNG 2: 4 CLEAN KPI CARDS (NO MINI CHARTS) + SUMMARY STRIP ========== -->
+          <div class="tier2-wrap">
+            <div class="kpi-clean-grid">
+              <article class="glass-card kpi-clean-card">
+                <div class="kpi-clean-top">
+                  <span class="kpi-clean-label">Tổng Doanh thu 2025</span>
+                  <span class="live-pill"><span class="live-dot"></span>Live</span>
+                </div>
+                <div class="kpi-clean-val" id="heroRevVal">—</div>
+                <div class="kpi-clean-sub" id="heroRevSub">—</div>
+              </article>
+
+              <article class="glass-card kpi-clean-card">
+                <div class="kpi-clean-top">
+                  <span class="kpi-clean-label">Lợi nhuận gộp 2025</span>
+                  <span class="mini-pill" id="heroMarginPill">Biên —%</span>
+                </div>
+                <div class="kpi-clean-val" id="heroGpVal">—</div>
+                <div class="kpi-clean-sub" id="heroGpSub">—</div>
+              </article>
+
+              <!-- Focal Metric Highlighted with 1.5px Soft Rose Border + Tint -->
+              <article class="glass-card kpi-clean-card kpi-focal-rose">
+                <div class="kpi-clean-top">
+                  <span class="kpi-clean-label">Biến động LNG Q3 → Q4</span>
+                  <span class="mini-pill pill-rose" id="heroDeltaPctPill">—</span>
+                </div>
+                <div class="kpi-clean-val val-neg" id="heroDeltaVal">—</div>
+                <div class="kpi-clean-sub" id="heroDeltaSub">—</div>
+              </article>
+
+              <article class="glass-card kpi-clean-card">
+                <div class="kpi-clean-top">
+                  <span class="kpi-clean-label">Hoàn thành Chỉ tiêu</span>
+                  <span class="mini-pill pill-mint" id="heroAovPill">AOV —</span>
+                </div>
+                <div class="kpi-clean-val" id="heroAttVal">—</div>
+                <div class="kpi-clean-sub" id="heroAttSub">—</div>
+              </article>
+            </div>
+
+            <!-- Compact Audit & Hotspot Strip -->
+            <div class="glass-card summary-strip">
+              <div class="summary-audit" id="summaryAuditStrip">
+                Đối soát — dòng · Sạch — · Cách ly — · Trùng lặp — · Lệch 0 dòng
+              </div>
+              <div class="hotspot-pills" id="hotspotPills"></div>
+            </div>
+          </div>
+
+          <!-- ========== TẦNG 3: INSIGHTS, ACTIONS, DECOMP & WARRANTY TABLES, FULL-WIDTH LOG ========== -->
+          <div class="tier3-wrap">
+            <!-- 3 Insights & 2 Actions -->
+            <div class="grid-2">
+              <article class="glass-card">
+                <div class="card-head">
+                  <div>
+                    <span class="tier-tag">TẦNG 3 · CHẨN ĐOÁN</span>
+                    <h2 class="card-title">3 Insights Quản trị Trọng tâm</h2>
+                  </div>
+                  <span class="mini-pill">Từ số liệu phiên chạy</span>
+                </div>
+                <div class="insights-list" id="overviewInsightsList"></div>
+              </article>
+
+              <article class="glass-card">
+                <div class="card-head">
+                  <div>
+                    <span class="tier-tag">ĐỀ XUẤT HÀNH ĐỘNG</span>
+                    <h2 class="card-title">2 Hành động Quản trị Ưu tiên</h2>
+                  </div>
+                  <span class="mini-pill pill-mint">KPI + Guardrail</span>
+                </div>
+                <div class="actions-list" id="overviewActionsList"></div>
+              </article>
+            </div>
+
+            <!-- Overview Q3 -> Q4 Decomposition Table (4 Quick Dimension Tabs) -->
+            <article class="glass-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Bảng Phân rã Biến động Lợi nhuận gộp Q3 → Q4/2025</h2>
+                  <p class="card-sub">Mỗi chiều độc lập đối soát khớp 0 VNĐ với toàn công ty — không cộng % đóng góp giữa hai chiều khác nhau</p>
+                </div>
+                <div class="seg-toggle" id="ovTableDimToggle">
+                  <button class="seg-btn active" data-ov-dim="channel">Kênh bán</button>
+                  <button class="seg-btn" data-ov-dim="category">Nhóm SP</button>
+                  <button class="seg-btn" data-ov-dim="region_store">Vùng &amp; Cửa hàng</button>
+                  <button class="seg-btn" data-ov-dim="segment">Phân khúc</button>
+                </div>
+              </div>
+              <div class="table-wrap" id="ovDecompTableWrap"></div>
+            </article>
+
+            <!-- Overview Warranty (SUPPORT) Table + Mandatory Guardrail -->
+            <article class="glass-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">KPI Riêng Mục 5: Tỷ lệ Liên hệ Bảo hành (SUPPORT) theo Nhóm sản phẩm</h2>
+                  <p class="card-sub">Theo dõi mật độ yêu cầu hậu mãi &amp; <code>event_score</code> (chỉ tính giao dịch có sự kiện, <code>ddof = 1</code>)</p>
+                </div>
+                <span class="mini-pill" id="ovWarrantyRatePill">SUPPORT —%</span>
+              </div>
+              <div class="table-wrap" id="ovWarrantyTableWrap"></div>
+              <div class="alert alert-danger">
+                <strong>Giới hạn diễn giải bắt buộc (DATA_DICTIONARY Mục 3):</strong>
+                (1) Liên hệ bảo hành (<code>SUPPORT</code>) <strong>KHÔNG đồng nghĩa trực tiếp với lỗi sản phẩm</strong> (gồm cả hướng dẫn sử dụng, kích hoạt bảo hành, khác biệt <code>warranty_days</code> và độ trễ phát sinh cuối Q4).
+                (2) <code>event_score</code> (1–5) là <strong>điểm giả lập tiến trình/phản hồi</strong>, tuyệt đối <strong>KHÔNG dùng để đánh giá nhân viên</strong>.
+              </div>
+            </article>
+
+            <!-- Full-Width Agent Activity Log -->
+            <article class="glass-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Nhật ký Phiên chạy Agent (Full-Width Execution Log)</h2>
+                  <p class="card-sub">Ghi nhận chi tiết từng Skill, chốt đối soát dữ liệu và thời gian thực thi thực tế</p>
+                </div>
+                <button class="ghost-link" data-jump-tab="tab4" type="button">Mở Tab QA &amp; Tải tệp →</button>
+              </div>
+              <div class="activity-list activity-wide" id="agentActivityList"></div>
+            </article>
+          </div>
+
+          <!-- ========== TẦNG 4 (CUỐI TRANG — PHẦN KẾT): CHARTS & VISUAL DASHBOARD ========== -->
+          <div class="tier4-wrap" id="tier4ChartsSection">
+            <div class="section-divider">
+              <div>
+                <span class="tier-tag">TẦNG 4 · PHẦN KẾT</span>
+                <h2 class="section-divider-title">Tổng hợp Biểu đồ &amp; Dashboard Trực quan</h2>
+              </div>
+              <span class="small-note">Đồng bộ 100% với số liệu phiên chạy hiện tại · Sẵn sàng nhúng 2x vào báo cáo Word &amp; PDF</span>
+            </div>
+
+            <!-- Hàng Biểu đồ 1: 12-col grid (8 : 4), equal height -->
+            <div class="charts-row-1">
+              <!-- Left (8 cols): Focal Q3 -> Q4 GP Decomposition Chart with 4-dim tabs -->
+              <article class="glass-card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title" id="ovFocalChartTitle">Phân rã Biến động LNG Q3 → Q4</h3>
+                    <p class="card-sub">Chọn từng chiều độc lập để xem cầu biến động &amp; Top cửa hàng ảnh hưởng mạnh nhất</p>
+                  </div>
+                  <div class="seg-toggle" id="ovChartDimToggle">
+                    <button class="seg-btn active" data-chart-dim="channel">Kênh bán</button>
+                    <button class="seg-btn" data-chart-dim="category">Nhóm SP</button>
+                    <button class="seg-btn" data-chart-dim="region_store">Vùng &amp; Cửa hàng</button>
+                    <button class="seg-btn" data-chart-dim="segment">Phân khúc</button>
+                  </div>
+                </div>
+                <div id="chartOverviewFocal" class="chart-box-compact"></div>
+              </article>
+
+              <!-- Right (4 cols): Category Donut with aligned legend -->
+              <article class="glass-card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Cơ cấu theo Nhóm sản phẩm</h3>
+                    <p class="card-sub">Giao dịch COMPLETED năm 2025</p>
+                  </div>
+                  <div class="seg-toggle" id="donutToggle">
+                    <button class="seg-btn active" data-metric="revenue">Doanh thu</button>
+                    <button class="seg-btn" data-metric="gross_profit">LN gộp</button>
+                  </div>
+                </div>
+                <div class="donut-vertical">
+                  <div class="donut-ring-wrap">
+                    <svg id="categoryDonutSvg" viewBox="0 0 220 220" width="186" height="186"></svg>
+                    <div class="donut-center">
+                      <div class="donut-center-val" id="donutTotalVal">—</div>
+                      <div class="donut-center-lbl" id="donutTotalLbl">Tổng Doanh thu</div>
+                    </div>
+                  </div>
+                  <div class="donut-legend" id="categoryDonutLegend"></div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Hàng Biểu đồ 2: 12-col grid (7 : 5), equal height -->
+            <div class="charts-row-2">
+              <!-- Left (7 cols): 3-Stage Same-Denominator Funnel + Separate Branch Card for SUPPORT -->
+              <article class="glass-card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Phễu Kiểm soát Dữ liệu &amp; Quality Gates</h3>
+                    <p class="card-sub">3 nấc chuẩn hóa cùng mẫu số dòng thô (48,480) · Tách riêng nhánh bảo hành theo COMPLETED</p>
+                  </div>
+                  <span class="badge badge-pass" id="funnelStatusBadge">PASS</span>
+                </div>
+
+                <div class="funnel-split-layout">
+                  <div class="funnel-main-col">
+                    <div class="funnel-stages-3">
+                      <div class="f-stage">
+                        <div class="f-stage-lbl">1. Dữ liệu thô</div>
+                        <div class="f-stage-val" id="fnRaw">—</div>
+                        <span class="f-stage-pct">100.0%</span>
+                      </div>
+                      <div class="f-stage">
+                        <div class="f-stage-lbl">2. Sạch (Clean)</div>
+                        <div class="f-stage-val" id="fnClean">—</div>
+                        <span class="f-stage-pct" id="fnCleanPct">—</span>
+                      </div>
+                      <div class="f-stage">
+                        <div class="f-stage-lbl">3. COMPLETED</div>
+                        <div class="f-stage-val" id="fnComp">—</div>
+                        <span class="f-stage-pct" id="fnCompPct">—</span>
+                      </div>
+                    </div>
+
+                    <div class="funnel-ribbon-wrap">
+                      <svg id="funnelRibbonSvg" viewBox="0 0 460 112" preserveAspectRatio="none"></svg>
+                    </div>
+
+                    <div class="funnel-footer">
+                      <span>Tỷ lệ giao dịch hoàn tất hợp lệ (COMPLETED / Raw)</span>
+                      <strong id="fnOverallRate">—</strong>
+                    </div>
+                  </div>
+
+                  <!-- Separated Branch KPI Card (NOT mixed with 48,480 denominator!) -->
+                  <div class="funnel-branch-card">
+                    <span class="branch-badge">Nhánh hậu mãi (mẫu số COMPLETED)</span>
+                    <div class="branch-title">4. Hỗ trợ BH (SUPPORT)</div>
+                    <div class="branch-val" id="fnSup">—</div>
+                    <div class="branch-pct" id="fnSupPct">—% của COMPLETED</div>
+                    <p class="branch-note">Tính trên tập giao dịch COMPLETED đã nối 1-1 với <code>events.csv</code> (không cộng gộp với mẫu số 48,480).</p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Right (5 cols): Gate 1 Status/Quarantine Audit & 12-Month Trend -->
+              <article class="glass-card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h3 class="card-title">Trạng thái, Lỗi Gate 1 &amp; Xu hướng 12 tháng</h3>
+                    <p class="card-sub">Đối soát phân loại dòng &amp; diễn biến doanh thu – LN gộp 2025</p>
+                  </div>
+                </div>
+                <div class="audit-mini-bars" id="gate1MiniBars"></div>
+                <div id="chartOverviewTrend" class="chart-box-trend"></div>
+              </article>
+            </div>
+
+            <!-- Closing Action Bar -->
+            <article class="glass-card closing-action-bar">
+              <div>
+                <h3 class="card-title">Hoàn tất phiên phân tích — Xuất Báo cáo &amp; Tải sản phẩm</h3>
+                <p class="card-sub">Xuất toàn bộ 7 phần phân tích kèm 8 ảnh Dashboard 2x (Word/PDF) hoặc tải trọn bộ 12 tệp CSV đã đối soát 0 VNĐ.</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnExportDocxBottom" type="button">📄 Xuất Word (.docx)</button>
+                <button class="btn btn-mint" id="btnExportPdfBottom" type="button">🖨 Xuất PDF (A4)</button>
+                <button class="btn btn-outline-accent" id="btnDownloadAllCsvJump" type="button">⬇ Tải trọn bộ CSV</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 2: DATA QUALITY & EDA ===================== -->
+      <section id="tab2" class="tab-panel">
+        <div class="glass-card empty-tab-notice" id="tab2EmptyNotice">
+          <h3>Chưa có dữ liệu phiên chạy</h3>
+          <p class="small-note">Hãy bấm nút <strong>Chạy Agent</strong> ở góc trên bên phải hoặc quay về tab Tổng quan để thực thi 4 Skills thực tế.</p>
+        </div>
+
+        <div id="tab2Content" class="results-flow is-hidden">
+          <article class="glass-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Đối soát Zero-Deletion &amp; Chất lượng dữ liệu (Gate 1 &amp; Gate 2)</h2>
+                <p class="card-sub">Mọi dòng nguồn đều được phân loại minh bạch vào clean / quarantine / duplicates — không xóa ngầm</p>
+              </div>
+              <span class="badge badge-pass">Zero-Deletion Audit</span>
+            </div>
+
+            <div class="grid-4" id="dqCards">
+              <div class="metric-tile">
+                <div class="metric-label">Tổng giao dịch thô</div>
+                <div class="metric-value" id="dqRaw">—</div>
+                <div class="metric-sub">source_A + source_B</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Sạch (clean.csv)</div>
+                <div class="metric-value" id="dqClean">—</div>
+                <div class="metric-sub" id="dqOutliers">Giữ ngoại lai hợp lệ</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Cách ly (quarantine.csv)</div>
+                <div class="metric-value" id="dqQuar">—</div>
+                <div class="metric-sub">Không tự điền giá/mã/ngày</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Trùng lặp (duplicates.csv)</div>
+                <div class="metric-value" id="dqDup">—</div>
+                <div class="metric-sub" id="dqDiff">Sai lệch đối soát = —</div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:16px;">
+              <div>
+                <h3 class="sub-heading">Phân loại lỗi cách ly (<code>quarantine_reason</code>)</h3>
+                <div class="table-wrap" id="quarReasonTable"></div>
+              </div>
+              <div>
+                <h3 class="sub-heading">Thống kê mô tả doanh thu COMPLETED (quy ước <code>ddof = 1</code>)</h3>
+                <div class="table-wrap" id="edaDescTable"></div>
+              </div>
+            </div>
+          </article>
+
+          <div class="grid-2">
+            <article class="glass-card">
+              <h3 class="card-title">Biểu đồ 1: Phân phối doanh thu giao dịch COMPLETED (Mean vs. Median)</h3>
+              <div id="chartEda1" class="chart-box"></div>
+            </article>
+            <article class="glass-card">
+              <h3 class="card-title">Biểu đồ 2: Diễn biến Doanh thu, LN gộp &amp; Chiết khấu theo tháng 2025</h3>
+              <div id="chartEda2" class="chart-box"></div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="glass-card">
+              <h3 class="card-title">Biểu đồ 3: Biên lợi nhuận gộp tổng SUM(g)/SUM(r) theo Nhóm SP &amp; Kênh</h3>
+              <div id="chartEda3" class="chart-box"></div>
+            </article>
+            <article class="glass-card">
+              <div class="card-head" style="margin-bottom:6px;">
+                <h3 class="card-title">Biểu đồ 4: Quan hệ discount_rate vs. gross_margin</h3>
+                <span class="mini-pill" id="corrBadgeText">—</span>
+              </div>
+              <div id="chartEda4" class="chart-box"></div>
+              <div class="alert alert-info">
+                <strong>Giải thích chọn Spearman ρ:</strong> <code>discount_rate</code> rời rạc theo 12 bậc, <code>gross_margin</code> lệch trái mạnh có điểm âm và quan hệ đại số lõm phi tuyến. Lưu ý: tương quan mạnh không đồng nghĩa nhân quả đơn biến.
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 3: KPI & DIAGNOSIS Q3 vs Q4 ===================== -->
+      <section id="tab3" class="tab-panel">
+        <div class="glass-card empty-tab-notice" id="tab3EmptyNotice">
+          <h3>Chưa có dữ liệu phiên chạy</h3>
+          <p class="small-note">Hãy bấm nút <strong>Chạy Agent</strong> ở góc trên bên phải để tính bộ 6 KPI chuẩn và phân rã biến động lợi nhuận gộp Q3 → Q4.</p>
+        </div>
+
+        <div id="tab3Content" class="results-flow is-hidden">
+          <article class="glass-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Bộ 6 KPI chuẩn năm 2025 &amp; Biến động Q3 → Q4/2025</h2>
+                <p class="card-sub">Tính đúng công thức Ratio-of-Sums (DATA_DICTIONARY Mục 5) — mẫu số = 0 trả về NA</p>
+              </div>
+              <span class="badge badge-pass">Ratio-of-Sums | Mẫu số 0 → NA</span>
+            </div>
+            <div class="grid-3" id="kpiCards"></div>
+            <div class="table-wrap" style="margin-top:16px;" id="kpiQ3Q4Table"></div>
+          </article>
+
+          <article class="glass-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Phân rã biến động Lợi nhuận gộp Q3 → Q4/2025</h2>
+                <p class="card-sub">Chọn một chiều độc lập để xem cầu biến động Waterfall và hiệu ứng Shapley (Doanh thu vs. Biên)</p>
+              </div>
+              <span class="badge badge-pass" id="gate3DiffBadge">Gate 3: Sai lệch = 0 VNĐ</span>
+            </div>
+
+            <div class="dim-pills">
+              <button class="btn-dim active" data-dim="channel">Kênh bán (channel)</button>
+              <button class="btn-dim" data-dim="category">Nhóm SP (category)</button>
+              <button class="btn-dim" data-dim="region">Vùng (region)</button>
+              <button class="btn-dim" data-dim="store">30 Cửa hàng (store)</button>
+              <button class="btn-dim" data-dim="segment">Phân khúc KH (segment)</button>
+              <button class="btn-dim" data-dim="channel_category">Ma trận Kênh × Nhóm SP</button>
+            </div>
+
+            <div class="alert alert-warn">
+              <strong>Nguyên tắc kiểm toán đối soát:</strong> Trong <strong>mỗi chiều độc lập</strong>, tổng <code>ΔGP</code> của các nhóm khớp chính xác <strong>0 VNĐ</strong> với biến động toàn công ty. <strong>TUYỆT ĐỐI KHÔNG cộng % đóng góp của hai chiều khác nhau thành một tổng.</strong>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="inner-glass"><div id="chartDiagWaterfall" class="chart-box"></div></div>
+              <div class="inner-glass"><div id="chartDiagDrivers" class="chart-box"></div></div>
+            </div>
+
+            <div class="table-wrap" style="margin-top:16px;" id="diagTableWrap"></div>
+          </article>
+
+          <article class="glass-card" id="warrantyCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">KPI Riêng Mục 5: Tỷ lệ giao dịch có liên hệ bảo hành (SUPPORT)</h2>
+                <p class="card-sub">Phân tích theo nhóm sản phẩm kèm kiểm soát giới hạn diễn giải</p>
+              </div>
+              <span class="mini-pill">DATA_DICTIONARY Mục 3 &amp; 5</span>
+            </div>
+            <div class="table-wrap" id="warrantyTableWrap"></div>
+            <div class="alert alert-danger">
+              <strong>Giới hạn diễn giải bắt buộc (DATA_DICTIONARY Mục 3):</strong>
+              (1) Liên hệ bảo hành (<code>SUPPORT</code>) <strong>KHÔNG đồng nghĩa trực tiếp với lỗi sản phẩm</strong> (bao gồm hỏi hướng dẫn cài đặt, kích hoạt bảo hành, chênh lệch <code>warranty_days</code> và độ trễ phát sinh ở đơn cuối Q4).
+              (2) <code>event_score</code> (1–5) là <strong>điểm giả lập tiến trình/phản hồi</strong>, tuyệt đối <strong>KHÔNG dùng để đánh giá chất lượng nhân viên</strong>; giao dịch không có sự kiện giữ <code>event_score_mean = NA</code>.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== TAB 4: DOWNLOADS & QA LOGS ===================== -->
+      <section id="tab4" class="tab-panel">
+        <article class="glass-card export-banner-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Xuất Báo Cáo Toàn Diện (Full Executive &amp; Technical Report + Embedded Dashboard)</h2>
+              <p class="card-sub">Sinh trực tiếp phía trình duyệt (client-side, không timeout Vercel) từ 100% số liệu thật của phiên hiện tại — gồm đủ 7 phần, toàn bộ bảng đối soát 0 VNĐ và 8 ảnh biểu đồ 2x.</p>
+            </div>
+            <span class="badge badge-pass">Client-Side · 2x PNG · A4 Ready</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnExportDocxTab4" disabled>📄 Xuất Báo cáo Word (.docx) + Ảnh Dashboard</button>
+            <button class="btn btn-mint" id="btnExportPdfTab4" disabled>🖨 Xuất Báo cáo PDF / In Bản Dashboard (A4)</button>
+          </div>
+          <p class="small-note" id="exportStatusText" style="margin-top:10px;font-weight:600;color:#4338ca;">Hãy bấm "Chạy Agent" để tạo phiên chạy thực tế trước khi xuất báo cáo.</p>
+        </article>
+
+        <article class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Tải xuống sản phẩm kết quả của phiên chạy hiện tại</h2>
+              <p class="card-sub">Mọi tệp được tạo thật từ phiên chạy hiện tại trong thư mục cách ly theo session và tải qua Streaming API</p>
+            </div>
+            <span id="dlSessionBadge" class="badge badge-wait">Chưa có phiên</span>
+          </div>
+          <div class="download-grid" id="downloadButtons">
+            <p class="small-note">Chưa có phiên chạy nào. Hãy bấm <strong>Chạy Agent</strong> để sinh 12 tệp kết quả CSV &amp; Markdown.</p>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Hồ sơ Kiểm thử Tự động &amp; Đối soát Độc lập (Task 5 QA Evidence)</h2>
+              <p class="card-sub">Bằng chứng 10/10 pytest, benchmark 2 lần chạy full và 18 phép đối soát độc lập thuần stdlib</p>
+            </div>
+            <span class="badge badge-pass">10/10 Pytest · 18/18 Diff = 0</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3 class="sub-heading">1. Kết quả 10 Test Case <code>pytest</code> (<code>pytest_output.txt</code>)</h3>
+              <pre class="log-box" id="qaPytestLog">Đang tải bằng chứng kiểm thử...</pre>
+            </div>
+            <div>
+              <h3 class="sub-heading">2. Benchmark 2 lần chạy full 48,480 dòng (<code>runtime_benchmark.json</code>)</h3>
+              <div class="table-wrap" id="qaBenchmarkTable"></div>
+            </div>
+          </div>
+          <div style="margin-top:18px;">
+            <h3 class="sub-heading">3. Bảng đối soát độc lập 6 KPI (18 phép kiểm tra — <code>independent_kpi_diff.csv</code>)</h3>
+            <div class="table-wrap" id="qaIndependentTable"></div>
+          </div>
+        </article>
+      </section>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <!-- 4 Navigation Tabs -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab1">1. Dữ liệu & Điều phối Agent</button>
-      <button class="tab-btn" data-tab="tab2">2. Chất lượng dữ liệu & EDA</button>
-      <button class="tab-btn" data-tab="tab3">3. Chẩn đoán KPI & Lợi nhuận gộp Q3–Q4</button>
-      <button class="tab-btn" data-tab="tab4">4. Tải sản phẩm & Nhật ký kiểm thử</button>
-    </nav>
+  <!-- Dedicated Print-Only A4 Report Container -->
+  <div id="printReportRoot" class="print-report-root" aria-hidden="true"></div>
 
-    <!-- ===================== TAB 1: ORCHESTRATOR ===================== -->
-    <section id="tab1" class="tab-panel active">
-      <div class="card">
-        <h2>Chọn nguồn dữ liệu & Kích hoạt Agent (Chạy thực tế theo phiên)</h2>
-        <div class="source-options">
-          <label class="source-box selected" id="optDe01">
-            <input type="radio" name="dataSource" value="de01" checked />
-            <strong>(a) Bộ dữ liệu chuẩn Đề 01 (48,480 dòng thô + 72,202 sự kiện)</strong>
-            <p class="small-note">Đọc READ-ONLY từ source_A.csv, source_B.csv và các bảng danh mục/bổ sung; làm tròn Decimal ROUND_HALF_UP.</p>
-          </label>
-          <label class="source-box" id="optUpload">
-            <input type="radio" name="dataSource" value="upload" />
-            <strong>(b) Tải lên tệp CSV giao dịch mới từ máy giảng viên</strong>
-            <p class="small-note">Hỗ trợ cả schema chuẩn (source_A) lẫn tiền tố src_* (source_B); tự động kiểm tra đủ 12 cột bắt buộc.</p>
-            <input type="file" id="csvFileInput" accept=".csv" />
-          </label>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btnRunAgent">▶ Kích hoạt Agent chạy 4 Skills</button>
-          <button class="btn btn-teal" id="btnReplay2x">↻ Chạy thử replay_batch.csv (2 lần liên tiếp)</button>
-          <button class="btn btn-danger" id="btnSimulateMissing">⚠ Giả lập lỗi thiếu cột bắt buộc</button>
-        </div>
-
-        <div id="orchestratorAlert"></div>
-      </div>
-
-      <!-- 4 Skills Stepper -->
-      <div class="card">
-        <h2>Tiến trình thực thi 4 Skills độc lập <span id="timingBadge" class="badge badge-wait">Chưa chạy</span></h2>
-        <div class="stepper">
-          <div class="step-item" id="step-data_prep">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>Skill 1: Data Prep</strong>
-              <span class="badge badge-wait" id="st-data_prep">CHỜ</span>
-            </div>
-            <p class="small-note">Ánh xạ schema, khử trùng, cách ly, chống fan-out</p>
-          </div>
-          <div class="step-item" id="step-eda">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>Skill 2: EDA</strong>
-              <span class="badge badge-wait" id="st-eda">CHỜ</span>
-            </div>
-            <p class="small-note">Thống kê COMPLETED (ddof=1), tương quan, ngoại lai</p>
-          </div>
-          <div class="step-item" id="step-kpi">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>Skill 3: KPI</strong>
-              <span class="badge badge-wait" id="st-kpi">CHỜ</span>
-            </div>
-            <p class="small-note">5 KPI chung + 1 KPI riêng bảo hành (ratio-of-sums)</p>
-          </div>
-          <div class="step-item" id="step-diagnosis">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>Skill 4: Diagnosis</strong>
-              <span class="badge badge-wait" id="st-diagnosis">CHỜ</span>
-            </div>
-            <p class="small-note">Phân rã Q3→Q4 theo 4 chiều độc lập (lệch 0 VNĐ)</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Quality Gates -->
-      <div class="card">
-        <h2>Trạng thái 4 Chốt kiểm tra chất lượng (Quality Gates / Human-in-the-Loop)</h2>
-        <div class="grid-4">
-          <div class="metric-tile">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="metric-label">Gate 1: Schema & Số dòng</span>
-              <span class="badge badge-wait" id="gate1Badge">CHỜ</span>
-            </div>
-            <div class="metric-sub" id="gate1Text" style="margin-top:8px;">Đối soát raw == clean + quarantine + duplicates</div>
-          </div>
-          <div class="metric-tile">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="metric-label">Gate 2: Chống Fan-out</span>
-              <span class="badge badge-wait" id="gate2Badge">CHỜ</span>
-            </div>
-            <div class="metric-sub" id="gate2Text" style="margin-top:8px;">Số dòng & tổng doanh thu trước/sau nối khớp 0 VNĐ</div>
-          </div>
-          <div class="metric-tile">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="metric-label">Gate 3: Phân rã Q3–Q4</span>
-              <span class="badge badge-wait" id="gate3Badge">CHỜ</span>
-            </div>
-            <div class="metric-sub" id="gate3Text" style="margin-top:8px;">Tổng ΔGP trên từng chiều khớp chính xác 0 VNĐ</div>
-          </div>
-          <div class="metric-tile">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="metric-label">Gate 4: Replay 2 lần</span>
-              <span class="badge badge-wait" id="gate4Badge">CHỜ</span>
-            </div>
-            <div class="metric-sub" id="gate4Text" style="margin-top:8px;">Idempotency Lần 1 == Lần 2 & tháng 01/2026 = NA</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Quick Demo Results Area (Replay 2x & Fail-safe) -->
-      <div id="replayResultCard" class="card" style="display:none;">
-        <h2>Kết quả kiểm thử trực tiếp: Nạp lại <code>replay_batch.csv</code> 2 lần liên tiếp (Idempotency) <span class="badge badge-pass" id="replayBadge">PASS</span></h2>
-        <div class="table-wrap" id="replayTableWrap"></div>
-      </div>
-
-      <div id="failsafeResultCard" class="card" style="display:none;">
-        <h2>Kết quả kiểm thử Fail-safe: Giả lập lỗi thiếu cột bắt buộc</h2>
-        <div id="failsafeBody"></div>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 2: DATA QUALITY & EDA ===================== -->
-    <section id="tab2" class="tab-panel">
-      <div class="card">
-        <h2>Đối soát Zero-Deletion & Chất lượng dữ liệu (Gate 1 & Gate 2)</h2>
-        <div class="grid-4" id="dqCards">
-          <div class="metric-tile"><div class="metric-label">Tổng giao dịch thô</div><div class="metric-value" id="dqRaw">—</div><div class="metric-sub">source_A + source_B</div></div>
-          <div class="metric-tile"><div class="metric-label">Sạch (clean.csv)</div><div class="metric-value" id="dqClean">—</div><div class="metric-sub" id="dqOutliers">Giữ ngoại lai hợp lệ</div></div>
-          <div class="metric-tile"><div class="metric-label">Cách ly (quarantine.csv)</div><div class="metric-value" id="dqQuar">—</div><div class="metric-sub">Không tự điền giá/mã/ngày</div></div>
-          <div class="metric-tile"><div class="metric-label">Trùng lặp (duplicates.csv)</div><div class="metric-value" id="dqDup">—</div><div class="metric-sub" id="dqDiff">Sai lệch đối soát = —</div></div>
-        </div>
-        <div class="grid-2" style="margin-top:14px;">
-          <div>
-            <h3>Phân loại lỗi cách ly (quarantine_reason)</h3>
-            <div class="table-wrap" id="quarReasonTable"></div>
-          </div>
-          <div>
-            <h3>Thống kê mô tả doanh thu COMPLETED (quy ước <code>ddof = 1</code>)</h3>
-            <div class="table-wrap" id="edaDescTable"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Biểu đồ 1: Phân phối doanh thu giao dịch COMPLETED (Mean vs. Median)</h3>
-          <div id="chartEda1" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <h3>Biểu đồ 2: Diễn biến Doanh thu, Lợi nhuận gộp & Chiết khấu theo tháng 2025</h3>
-          <div id="chartEda2" class="chart-box"></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Biểu đồ 3: Biên lợi nhuận gộp tổng SUM(g)/SUM(r) theo Nhóm SP & Kênh bán</h3>
-          <div id="chartEda3" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <h3>Biểu đồ 4: Quan hệ discount_rate vs. gross_margin (<span id="corrBadgeText">—</span>)</h3>
-          <div id="chartEda4" class="chart-box"></div>
-          <div class="alert alert-info" style="margin-top:8px;">
-            <strong>Giải thích chọn Spearman ρ:</strong> <code>discount_rate</code> rời rạc theo 12 bậc, <code>gross_margin</code> lệch trái mạnh có điểm âm và quan hệ đại số lõm phi tuyến. Lưu ý: tương quan mạnh không đồng nghĩa nhân quả đơn biến.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 3: KPI & DIAGNOSIS Q3 vs Q4 ===================== -->
-    <section id="tab3" class="tab-panel">
-      <div class="card">
-        <h2>Bộ 6 KPI chuẩn năm 2025 & Biến động Q3 → Q4/2025 <span class="badge badge-pass">Ratio-of-Sums | Mẫu số 0 → NA</span></h2>
-        <div class="grid-3" id="kpiCards"></div>
-        <div class="table-wrap" style="margin-top:14px;" id="kpiQ3Q4Table"></div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>Phân rã biến động Lợi nhuận gộp Q3 → Q4/2025</span>
-          <span class="badge badge-pass" id="gate3DiffBadge">Gate 3: Sai lệch = 0 VNĐ</span>
-        </h2>
-        <div class="btn-row" style="margin-top:4px;margin-bottom:12px;">
-          <button class="btn btn-dim active" data-dim="channel">Chiều 2: Kênh bán (channel)</button>
-          <button class="btn btn-dim" data-dim="category">Chiều 3: Nhóm sản phẩm (category)</button>
-          <button class="btn btn-dim" data-dim="region">Chiều 1B: Vùng (region)</button>
-          <button class="btn btn-dim" data-dim="store">Chiều 1A: 30 Cửa hàng (store)</button>
-          <button class="btn btn-dim" data-dim="segment">Chiều 4: Phân khúc KH (segment)</button>
-          <button class="btn btn-dim" data-dim="channel_category">Ma trận Kênh × Nhóm SP</button>
-        </div>
-
-        <div class="alert alert-warn" style="margin-top:0;margin-bottom:12px;">
-          <strong>Nguyên tắc kiểm toán đối soát:</strong> Trong <strong>mỗi chiều độc lập</strong>, tổng <code>ΔGP</code> của các nhóm khớp chính xác <strong>0 VNĐ</strong> với biến động toàn công ty (<code>-9,256,498,650 VNĐ</code>). <strong>TUYỆT ĐỐI KHÔNG cộng % đóng góp của hai chiều khác nhau thành một tổng.</strong>
-        </div>
-
-        <div class="grid-2">
-          <div><div id="chartDiagWaterfall" class="chart-box"></div></div>
-          <div><div id="chartDiagDrivers" class="chart-box"></div></div>
-        </div>
-
-        <div class="table-wrap" style="margin-top:14px;" id="diagTableWrap"></div>
-      </div>
-
-      <div class="card">
-        <h2>KPI Riêng Mục 5: Tỷ lệ giao dịch có liên hệ bảo hành (SUPPORT) theo Nhóm sản phẩm</h2>
-        <div class="table-wrap" id="warrantyTableWrap"></div>
-        <div class="alert alert-danger" style="margin-top:12px;">
-          <strong>Giới hạn diễn giải bắt buộc (DATA_DICTIONARY Mục 3):</strong>
-          (1) Liên hệ bảo hành (<code>SUPPORT</code>) <strong>KHÔNG đồng nghĩa trực tiếp với lỗi sản phẩm</strong> (bao gồm hỏi hướng dẫn cài đặt, kích hoạt bảo hành, chênh lệch <code>warranty_days</code> và độ trễ phát sinh ở đơn cuối Q4).
-          (2) <code>event_score</code> (1–5) là <strong>điểm giả lập tiến trình/phản hồi</strong>, tuyệt đối <strong>KHÔNG dùng để đánh giá chất lượng nhân viên</strong>; giao dịch không có sự kiện giữ <code>event_score_mean = NA</code>.
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 4: DOWNLOADS & QA LOGS ===================== -->
-    <section id="tab4" class="tab-panel">
-      <div class="card">
-        <h2>Tải xuống sản phẩm kết quả của phiên chạy hiện tại <span id="dlSessionBadge" class="badge badge-wait">Chưa có phiên</span></h2>
-        <p class="small-note" style="margin-bottom:12px;">Mọi tệp được tạo thật từ phiên chạy hiện tại trong thư mục cách ly theo session (tách biệt tuyệt đối dữ liệu gốc) và tải xuống qua Streaming API.</p>
-        <div class="download-grid" id="downloadButtons"></div>
-      </div>
-
-      <div class="card">
-        <h2>Hồ sơ Kiểm thử Tự động & Đối soát Độc lập (Task 5 QA Evidence)</h2>
-        <div class="grid-2">
-          <div>
-            <h3>1. Kết quả 10 Test Case <code>pytest</code> (<code>pytest_output.txt</code>)</h3>
-            <pre class="log-box" id="qaPytestLog">Đang tải bằng chứng kiểm thử...</pre>
-          </div>
-          <div>
-            <h3>2. Benchmark thời gian 2 lần chạy full 48,480 dòng (<code>runtime_benchmark.json</code>)</h3>
-            <div class="table-wrap" id="qaBenchmarkTable"></div>
-          </div>
-        </div>
-        <div style="margin-top:16px;">
-          <h3>3. Bảng đối soát độc lập 6 KPI (18 phép kiểm tra — <code>independent_kpi_diff.csv</code>, thuần Python stdlib)</h3>
-          <div class="table-wrap" id="qaIndependentTable"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+  <script src="/static/report_exporter.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,10 @@
 # Minh Quang Data Analytics Agent — Gói Deploy Trực Tiếp Lên Vercel
 
-Thư mục này đã đóng gói gọn toàn bộ **27 tệp (~7.35 MB)** cần thiết để đẩy thẳng lên GitHub / Vercel mà không cần chỉnh sửa thêm.
+Thư mục này đã đóng gói gọn toàn bộ mã nguồn, giao diện tĩnh (`public/`) và dữ liệu gốc Đề 01 để đẩy thẳng lên GitHub / Vercel mà không cần chỉnh sửa thêm.
+
+- Entrypoint FastAPI gốc: `app.py` (Vercel tự nhận diện `framework: fastapi`, **không dùng** `rewrites` cũ sang `/api/index.py` vốn gây lỗi `{"detail":"Not Found"}`).
+- Giao diện tĩnh: `public/index.html`, `public/static/styles.css`, `public/static/app.js`.
+- Cấu hình Vercel: `vercel.json` (Fluid Compute, `maxDuration: 60`).
 
 ## Cách 1: Đẩy thư mục này lên GitHub rồi bấm Deploy trên Vercel (Khuyên dùng)
 Mở terminal **ngay trong thư mục `deploy_vercel/`** và chạy:

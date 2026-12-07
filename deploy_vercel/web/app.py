@@ -26,7 +26,10 @@ from web.engine import (
 )
 
 WEB_DIR = Path(__file__).resolve().parent
-STATIC_DIR = WEB_DIR / "static"
+ROOT_DIR = WEB_DIR.parent
+PUBLIC_DIR = ROOT_DIR / "public"
+STATIC_DIR = PUBLIC_DIR / "static" if (PUBLIC_DIR / "static").exists() else WEB_DIR / "static"
+INDEX_HTML = PUBLIC_DIR / "index.html" if (PUBLIC_DIR / "index.html").exists() else STATIC_DIR / "index.html"
 
 ALLOWED_DOWNLOAD_FILES = {
     "clean.csv",
@@ -61,8 +64,10 @@ if STATIC_DIR.exists():
 
 
 @app.get("/")
+@app.get("/api/index")
+@app.get("/api/index.py")
 def serve_index() -> FileResponse:
-    return FileResponse(str(STATIC_DIR / "index.html"))
+    return FileResponse(str(INDEX_HTML))
 
 
 @app.get("/api/health")
