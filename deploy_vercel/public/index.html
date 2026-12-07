@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MinhQuang AI — Data Analytics Agent (DA301 Đề 01)</title>
+  <title>Enterprise Data Analytics AI Agent — Multi-Tenant SaaS BI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,8 +20,128 @@
     <div class="aurora-beam beam-2"></div>
   </div>
 
-  <!-- Main Glassmorphic Shell -->
-  <div class="app-shell">
+  <!-- ===================== MULTI-TENANT AUTH GATE (STEP 0) ===================== -->
+  <main class="auth-gate" id="authGateScreen">
+    <section class="glass-card auth-card">
+      <div class="auth-hero">
+        <div class="auth-logo-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <circle cx="18" cy="5.5" r="2.6" fill="#635bff" />
+              <circle cx="26.8" cy="9.2" r="2.4" fill="#7c6eff" />
+              <circle cx="30.5" cy="18" r="2.4" fill="#56b4e9" />
+              <circle cx="26.8" cy="26.8" r="2.4" fill="#34d399" />
+              <circle cx="18" cy="30.5" r="2.4" fill="#4ade80" />
+              <circle cx="9.2" cy="26.8" r="2.4" fill="#60a5fa" />
+              <circle cx="5.5" cy="18" r="2.4" fill="#818cf8" />
+              <circle cx="9.2" cy="9.2" r="2.4" fill="#a78bfa" />
+              <circle cx="18" cy="11.5" r="1.7" fill="#635bff" opacity="0.55" />
+              <circle cx="24.5" cy="18" r="1.7" fill="#38bdf8" opacity="0.55" />
+              <circle cx="18" cy="24.5" r="1.7" fill="#34d399" opacity="0.55" />
+              <circle cx="11.5" cy="18" r="1.7" fill="#8b7cf6" opacity="0.55" />
+            </svg>
+          </div>
+          <div>
+            <div class="auth-kicker">MULTI-TENANT SAAS BI · DATA ANALYTICS AI AGENT</div>
+            <h1 class="auth-title">Cổng Khởi tạo Không gian Phân tích Doanh nghiệp</h1>
+          </div>
+        </div>
+        <p class="auth-sub">Đăng nhập bằng không gian doanh nghiệp riêng theo ngành nghề hoặc vào nhanh phiên Demo chấm thi Đề 01. Dữ liệu từng doanh nghiệp được cách ly tuyệt đối theo <code>workspace_id</code>.</p>
+      </div>
+
+      <!-- 2 Auth Mode Tabs -->
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab-btn active" data-auth-tab="custom">🏢 Doanh nghiệp mới / Bất kỳ</button>
+        <button type="button" class="auth-tab-btn" data-auth-tab="demo">🎓 Tài khoản Demo Chấm thi (Đề 01)</button>
+      </div>
+
+      <!-- TAB A: Multi-Tenant Open Access -->
+      <form id="authCustomForm" class="auth-form" autocomplete="off">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="inpBizName">Tên doanh nghiệp <span class="req">*</span></label>
+            <input type="text" id="inpBizName" placeholder="Ví dụ: Công ty CP Thời trang ABC" required />
+          </div>
+          <div class="form-field">
+            <label for="inpIndustry">Lĩnh vực kinh doanh <span class="req">*</span></label>
+            <select id="inpIndustry" required>
+              <option value="">-- Chọn lĩnh vực kinh doanh --</option>
+              <option value="tech_retail">💻 Bán lẻ Công nghệ &amp; Điện tử</option>
+              <option value="ecommerce">🛒 Thương mại Điện tử &amp; Đa kênh (Omnichannel)</option>
+              <option value="fmcg">🛍️ Bán lẻ Tiêu dùng / FMCG</option>
+              <option value="fashion_beauty">👗 Thời trang &amp; Mỹ phẩm</option>
+              <option value="fnb_chain">☕ F&amp;B / Chuỗi Cửa hàng</option>
+              <option value="services_b2b">🏢 Dịch vụ / B2B &amp; Khác</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="inpEmail">Email công việc / Tên tài khoản <span class="req">*</span></label>
+            <input type="text" id="inpEmail" placeholder="ceo@doanhnghiep.vn" required />
+          </div>
+          <div class="form-field">
+            <label for="inpPass">Mật khẩu / Mã phiên truy cập <span class="req">*</span></label>
+            <input type="password" id="inpPass" placeholder="Nhập tối thiểu 4 ký tự" minlength="4" required />
+          </div>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="chkRememberCustom" checked />
+          <span>Ghi nhớ phiên làm việc trên trình duyệt này (<code>localStorage</code>)</span>
+        </label>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary btn-lg" id="btnAuthCustomSubmit">🚀 Khởi tạo Không gian &amp; Đăng nhập</button>
+          <button type="button" class="btn btn-mint" id="btnQuickDemoFromTabA">⚡ Vào nhanh Demo: Minh Quang (Đề 01)</button>
+        </div>
+      </form>
+
+      <!-- TAB B: Exam Grading Demo Account (Minh Quang - DA301 Đề 01) -->
+      <form id="authDemoForm" class="auth-form is-hidden" autocomplete="off">
+        <div class="demo-cred-box">
+          <div class="demo-cred-title">🎓 Thông tin Tài khoản Demo Chấm thi (DA301 Đề 01)</div>
+          <div class="demo-cred-grid">
+            <div><span>Doanh nghiệp:</span> <strong>Công ty Bán lẻ Công nghệ Minh Quang</strong></div>
+            <div><span>Lĩnh vực:</span> <strong>💻 Bán lẻ Công nghệ &amp; Điện tử</strong></div>
+            <div><span>Email:</span> <code>demo@minhquang.vn</code></div>
+            <div><span>Mật khẩu:</span> <code>DA301@2026</code></div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="inpDemoEmail">Email tài khoản Demo</label>
+            <input type="email" id="inpDemoEmail" value="demo@minhquang.vn" required />
+          </div>
+          <div class="form-field">
+            <label for="inpDemoPass">Mật khẩu Demo</label>
+            <input type="password" id="inpDemoPass" value="DA301@2026" required />
+          </div>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="chkRememberDemo" checked />
+          <span>Ghi nhớ phiên đăng nhập Demo</span>
+        </label>
+
+        <div class="auth-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btnQuickDemoLogin">⚡ Vào nhanh Demo: Minh Quang (Đề 01)</button>
+          <button type="submit" class="btn btn-outline-accent" id="btnDemoFormSubmit">Đăng nhập bằng thông tin trên</button>
+        </div>
+      </form>
+
+      <div id="authErrorBox"></div>
+
+      <div class="auth-foot-note">
+        <span>🔒 Không dùng database ngoài · Tách biệt phiên theo <code>workspace_id</code> · Không ghi đè dữ liệu gốc Đề 01</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Main Glassmorphic Shell (Hidden until authenticated!) -->
+  <div class="app-shell is-hidden" id="appShell">
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===================== LEFT GLASS SIDEBAR ===================== -->
@@ -44,8 +164,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name">MinhQuang<span class="brand-accent">AI</span></span>
-          <span class="brand-sub">DA301 · Đề 01 Agent</span>
+          <span class="brand-name"><span id="sidebarBrandName">Enterprise</span><span class="brand-accent">AI</span></span>
+          <span class="brand-sub" id="sidebarBrandIndustry">Multi-Tenant BI Agent</span>
         </div>
       </div>
 
@@ -136,6 +256,12 @@
         </div>
 
         <div class="topbar-right">
+          <!-- Dynamic Active Tenant Badge -->
+          <div class="tenant-pill" id="headerTenantPill" title="Doanh nghiệp &amp; Lĩnh vực đang đăng nhập">
+            <span id="headerTenantName">—</span>
+            <span class="tenant-ind-tag" id="headerTenantIndustry">—</span>
+          </div>
+
           <!-- Session pill: ONLY visible when hasResult === true -->
           <div class="session-pill is-hidden" id="sessionPill">
             <span class="live-dot"></span>
@@ -164,6 +290,11 @@
             <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             <span>Chạy Agent</span>
           </button>
+
+          <!-- Switch Business / Logout button -->
+          <button class="btn btn-outline-muted btn-sm" id="btnLogoutTenant" type="button" title="Xóa phiên hiện tại và quay lại màn hình đăng nhập doanh nghiệp">
+            <span>⇄ Đổi DN / Đăng xuất</span>
+          </button>
         </div>
       </header>
 
@@ -177,10 +308,10 @@
         <!-- ZERO-DATA LAUNCHER / COMPACT CONTROL BAR -->
         <article class="glass-card launcher-card" id="launcherCard">
           <div class="launcher-header">
-            <div class="launcher-brand-chip">DA301 · ĐỀ 01 · ZERO HARDCODING</div>
-            <h1 class="launcher-title">MinhQuang AI Agent — Chẩn đoán Biên Lợi nhuận Bán lẻ Công nghệ</h1>
-            <p class="launcher-sub">
-              Câu hỏi quản trị: <em>"Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV?"</em>
+            <div class="launcher-brand-chip" id="launcherIndustryBadge">MULTI-TENANT AI AGENT · ZERO HARDCODING</div>
+            <h1 class="launcher-title" id="launcherTitle">Data Analytics AI Agent — Chẩn đoán Biên Lợi nhuận</h1>
+            <p class="launcher-sub" id="launcherSub">
+              Chọn nguồn dữ liệu để kích hoạt 4 Skills phân tích thực tế (Data Prep → EDA → KPI → Diagnosis) trong không gian phiên cách ly.
             </p>
           </div>
 
@@ -188,17 +319,20 @@
             <label class="source-box selected" id="optDe01">
               <div class="source-head">
                 <input type="radio" name="dataSource" value="de01" checked />
-                <strong>(a) Bộ dữ liệu chuẩn Đề 01 — 48,480 dòng</strong>
+                <strong>Chế độ 1: Bộ dữ liệu Chuẩn Đề 01 (48,480 dòng — Chỉ đọc)</strong>
               </div>
-              <p class="small-note">Đọc READ-ONLY từ <code>source_A.csv</code>, <code>source_B.csv</code> + 72,202 sự kiện; làm tròn <code>Decimal(ROUND_HALF_UP)</code>.</p>
+              <p class="small-note">Đọc READ-ONLY từ <code>Du_lieu/De_01/</code> (+ 72,202 sự kiện); hỗ trợ đầy đủ 3 kịch bản kiểm chứng Đề 01.</p>
             </label>
             <label class="source-box" id="optUpload">
               <div class="source-head">
                 <input type="radio" name="dataSource" value="upload" />
-                <strong>(b) Upload tệp CSV mới từ máy giảng viên</strong>
+                <strong>Chế độ 2: Doanh nghiệp của bạn (Nạp tệp CSV riêng)</strong>
               </div>
-              <p class="small-note">Hỗ trợ schema chuẩn hoặc tiền tố <code>src_*</code>; tự động kiểm tra đủ 12 cột bắt buộc.</p>
-              <input type="file" id="csvFileInput" accept=".csv" class="file-input" />
+              <p class="small-note">Chạy qua đủ 4 Skills &amp; 4 Quality Gates trong phiên riêng — không ghi đè dữ liệu gốc Đề 01.</p>
+              <div class="upload-controls-row">
+                <input type="file" id="csvFileInput" accept=".csv" class="file-input" />
+                <button type="button" class="btn btn-outline-accent btn-xs" id="btnDownloadSampleCsv">⬇ Tải file CSV mẫu chuẩn</button>
+              </div>
             </label>
           </div>
 
@@ -207,8 +341,8 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
               <span>Chạy Agent</span>
             </button>
-            <button class="btn btn-mint" id="btnReplay2x" type="button">↻ Chạy thử Replay 2x</button>
-            <button class="btn btn-rose" id="btnSimulateMissing" type="button">⚠ Giả lập thiếu cột</button>
+            <button class="btn btn-mint" id="btnReplay2x" type="button">↻ Kiểm thử Replay 2x</button>
+            <button class="btn btn-rose" id="btnSimulateMissing" type="button">⚠ Kiểm thử thiếu cột Fail-safe</button>
           </div>
 
           <div id="orchestratorAlert"></div>

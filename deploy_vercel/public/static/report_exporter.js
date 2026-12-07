@@ -114,9 +114,111 @@
   }
 
   // --------------------------------------------------------------------------
-  // BUILD STRUCTURED REPORT MODEL (100% LIVE FROM CURRENT SESSION + QA)
+  // MULTI-TENANT INDUSTRY PROFILES (6 LĨNH VỰC KINH DOANH)
   // --------------------------------------------------------------------------
-  function buildReportModel(session, qa, replayState) {
+  const INDUSTRY_PROFILES = {
+    tech_retail: {
+      key: "tech_retail",
+      icon: "💻",
+      label: "Bán lẻ Công nghệ & Điện tử",
+      shortTitle: "Bán lẻ Công nghệ",
+      question: "Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV?",
+      discountFocus: "chính sách chiết khấu sàn TMĐT, trợ giá flash-sale và kiểm soát giá sàn thiết bị công nghệ",
+      mixFocus: "tái cơ cấu danh mục bán kèm phụ kiện (bundle) biên cao cùng thiết bị giá trị lớn",
+      supportNote: "yêu cầu hỗ trợ kỹ thuật, kích hoạt bảo hành và hướng dẫn cài đặt",
+    },
+    ecommerce: {
+      key: "ecommerce",
+      icon: "🛒",
+      label: "Thương mại Điện tử & Đa kênh (Omnichannel)",
+      shortTitle: "TMĐT & Đa kênh",
+      question: "Kênh trực tuyến, sàn TMĐT và nhóm hàng nào đang gây xói mòn biên lợi nhuận gộp nhiều nhất giữa Quý III và Quý IV?",
+      discountFocus: "trần voucher sàn, đồng tài trợ chiến dịch siêu sale và kiểm soát đơn lỗ gộp trên sàn TMĐT",
+      mixFocus: "điều phối tồn kho và tối ưu cơ cấu giỏ hàng đa kênh (Web/App vs. Marketplace)",
+      supportNote: "yêu cầu hỗ trợ giao vận, đổi trả và chăm sóc khách hàng trực tuyến",
+    },
+    fmcg: {
+      key: "fmcg",
+      icon: "🛍️",
+      label: "Bán lẻ Tiêu dùng / FMCG",
+      shortTitle: "Tiêu dùng / FMCG",
+      question: "Điểm bán, kênh phân phối và ngành hàng nào đóng góp lớn nhất vào biến động biên lợi nhuận gộp Q3 → Q4?",
+      discountFocus: "hiệu quả khuyến mãi thương mại (trade promotion) và giới hạn chiết khấu sâu làm xói mòn biên",
+      mixFocus: "tối ưu cơ cấu hàng thiết yếu kết hợp nhóm hàng biên cao để giữ vững quy mô giỏ hàng (AOV)",
+      supportNote: "phản hồi chất lượng giao nhận, hạn sử dụng và dịch vụ hậu mãi điểm bán",
+    },
+    fashion_beauty: {
+      key: "fashion_beauty",
+      icon: "👗",
+      label: "Thời trang & Mỹ phẩm",
+      shortTitle: "Thời trang & Mỹ phẩm",
+      question: "Cửa hàng, kênh bán và dòng sản phẩm nào gây biến động lợi nhuận gộp lớn nhất giữa mùa Q3 và cao điểm xả hàng Q4?",
+      discountFocus: "kiểm soát mức giảm giá cuối mùa (markdown), chặn bán dưới giá vốn trên sàn và tối ưu lịch xả tồn",
+      mixFocus: "đẩy mạnh bộ sản phẩm bán kèm (mix & match / beauty set) biên cao thay vì giảm giá trực tiếp",
+      supportNote: "yêu cầu tư vấn kích cỡ, đổi trả hàng và chăm sóc khách hàng sau mua",
+    },
+    fnb_chain: {
+      key: "fnb_chain",
+      icon: "☕",
+      label: "F&B / Chuỗi Cửa hàng",
+      shortTitle: "F&B / Chuỗi Cửa hàng",
+      question: "Cửa hàng, kênh đặt món (tại quán/app giao hàng) và nhóm thực đơn nào tác động mạnh nhất đến lợi nhuận gộp Q3 → Q4?",
+      discountFocus: "giới hạn khuyến mãi sâu trên app giao hàng, tách ngân sách trợ giá khỏi giá gốc và kiểm soát tỷ lệ giá vốn (food cost)",
+      mixFocus: "thiết kế combo đồ uống/món ăn kèm biên cao và gắn KPI biên lợi nhuận cho quản lý từng cửa hàng",
+      supportNote: "phản hồi trải nghiệm đơn hàng, giao nhận và hỗ trợ khách hàng tại chuỗi",
+    },
+    services_b2b: {
+      key: "services_b2b",
+      icon: "🏢",
+      label: "Dịch vụ / B2B & Khác",
+      shortTitle: "Dịch vụ / B2B",
+      question: "Đơn vị kinh doanh, kênh tiếp cận và gói sản phẩm/dịch vụ nào đóng góp nhiều nhất vào biến động lợi nhuận gộp Q3 → Q4?",
+      discountFocus: "khung phê duyệt chiết khấu hợp đồng B2B theo ngưỡng biên tối thiểu và chặn hợp đồng âm biên gộp",
+      mixFocus: "tăng tỷ trọng gói dịch vụ giá trị gia tăng và chuẩn hóa KPI biên gộp theo từng phân khúc khách hàng",
+      supportNote: "ticket hỗ trợ vận hành, bảo trì và yêu cầu SLA sau bán hàng",
+    },
+  };
+
+  function slugifyFilePart(str) {
+    return String(str || "DoanhNghiep")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 36) || "DoanhNghiep";
+  }
+
+  function normalizeTenant(tenant) {
+    if (!tenant || !tenant.business_name) {
+      return {
+        business_name: "Công ty Bán lẻ Công nghệ Minh Quang",
+        industry_key: "tech_retail",
+        industry_label: INDUSTRY_PROFILES.tech_retail.label,
+        industry_icon: INDUSTRY_PROFILES.tech_retail.icon,
+        email: "demo@minhquang.vn",
+        workspace_id: "ws_minhquang_de01",
+        is_demo: true,
+      };
+    }
+    const prof = INDUSTRY_PROFILES[tenant.industry_key] || INDUSTRY_PROFILES.tech_retail;
+    return {
+      business_name: tenant.business_name,
+      industry_key: prof.key,
+      industry_label: tenant.industry_label || prof.label,
+      industry_icon: prof.icon,
+      email: tenant.email || "",
+      workspace_id: tenant.workspace_id || "ws_custom",
+      is_demo: !!tenant.is_demo,
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // BUILD STRUCTURED REPORT MODEL (100% LIVE FROM CURRENT SESSION + TENANT)
+  // --------------------------------------------------------------------------
+  function buildReportModel(session, qa, replayState, tenant) {
+    const tInfo = normalizeTenant(tenant);
+    const indProfile = INDUSTRY_PROFILES[tInfo.industry_key] || INDUSTRY_PROFILES.tech_retail;
     const g1 = session.gates.gate1;
     const g2 = session.gates.gate2;
     const g3 = session.gates.gate3;
@@ -205,6 +307,8 @@
 
     return {
       exportedAt: new Date().toLocaleString("vi-VN", { hour12: false }),
+      tenant: tInfo,
+      indProfile,
       session,
       qa: qa || {},
       g1,
@@ -607,7 +711,7 @@
     const h2c = await ensureHtml2Canvas();
     if (!h2c) return null;
 
-    const { fy, g1, g2, g3, kpis, catList, decomp, session } = model;
+    const { fy, g1, g2, g3, kpis, catList, decomp, session, tenant } = model;
     const totalCatRev = catList.reduce((s, c) => s + c.val, 0) || 1;
     const palette = ["#635bff", "#8b7cf6", "#38bdf8", "#10b981"];
 
@@ -624,8 +728,8 @@
     board.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <div>
-          <div style="font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.02em;">MinhQuang<span style="color:#635bff;">AI</span> — Executive Analytics Dashboard</div>
-          <div style="font-size:12px;color:#475569;margin-top:2px;">Phiên ${escHtml(session.session_id)} · ${escHtml(session.source_label)} · Thời gian chạy: ${session.timings.total_s}s · Zero Hardcoding</div>
+          <div style="font-size:19px;font-weight:800;color:#0f172a;letter-spacing:-0.02em;">${escHtml(tenant.business_name)} <span style="color:#635bff;">· AI Analytics Dashboard</span></div>
+          <div style="font-size:12px;color:#475569;margin-top:2px;">Lĩnh vực: ${escHtml(tenant.industry_label)} · Workspace ${escHtml(tenant.workspace_id)} · Phiên ${escHtml(session.session_id)} · Thời gian: ${session.timings.total_s}s</div>
         </div>
         <div style="display:flex;gap:8px;">
           <span style="padding:5px 11px;border-radius:999px;background:#ecfdf5;border:1px solid #86efac;color:#047857;font-size:11px;font-weight:700;">Gate 1–3: PASS (0 VNĐ Diff)</span>
@@ -713,19 +817,21 @@
   // SHARED ANALYTICAL NARRATIVES (100% LIVE NUMBERS — USED BY BOTH DOCX & PDF)
   // --------------------------------------------------------------------------
   function buildNarratives(m) {
-    const { fy, g3, kpis, rs, corr, highlights, g1 } = m;
+    const { fy, g3, kpis, rs, corr, highlights, tenant, indProfile } = m;
     const { topCh, topCat, secondCat, topReg, topStore, topSeg, topChCat, topWar, lowWar, top10Share } = highlights;
+    const bizName = tenant.business_name;
+    const indLabel = tenant.industry_label;
 
     const execVerdict =
-      `Trong năm 2025, Công ty Minh Quang đạt tổng doanh thu ${fInt(fy.total_revenue)} VNĐ (${fTy(fy.total_revenue)}) và tổng lợi nhuận gộp ${fInt(fy.total_gross_profit)} VNĐ (${fTy(fy.total_gross_profit)}, biên gộp ${fPct(fy.gross_margin_pct)}). ` +
-      `Giữa Quý III và Quý IV/2025, lợi nhuận gộp giảm mạnh ${fInt(g3.total_delta_gp_vnd)} VNĐ (${fPct(kpis.kGp.pct_change)}), từ ${fTy(g3.gp_q3_vnd)} xuống ${fTy(g3.gp_q4_vnd)}. ` +
-      `Kết quả phân rã Shapley giải quyết dứt điểm tranh luận giữa GĐ Kinh doanh và TP Tài chính: Hiệu ứng Biên lợi nhuận (Margin Effect = ${fSignedTy(g3.margin_effect_vnd)}) chiếm tới ${fPct(g3.margin_effect_share_pct, 2)} tổng mức giảm, áp đảo hoàn toàn Hiệu ứng Doanh thu (Revenue Effect = ${fSignedTy(g3.revenue_effect_vnd)}, ${fPct(g3.revenue_effect_share_pct, 2)}). ` +
-      `Đóng góp giảm sâu nhất trên từng chiều độc lập là: Kênh ${topCh.channel} (${fPct(topCh.contribution_share_pct, 2)}), Nhóm ${topCat.category} (${fPct(topCat.contribution_share_pct, 2)}) & ${secondCat.category} (${fPct(secondCat.contribution_share_pct, 2)}), Vùng ${topReg.region} (${fPct(topReg.contribution_share_pct, 2)}), Cửa hàng ${topStore.store_id} (${fPct(topStore.contribution_share_pct, 2)}) và Phân khúc ${topSeg.segment} (${fPct(topSeg.contribution_share_pct, 2)}).`;
+      `Trong kỳ phân tích năm 2025 (lĩnh vực ${indLabel}), ${bizName} đạt tổng doanh thu ${fInt(fy.total_revenue)} VNĐ (${fTy(fy.total_revenue)}) và tổng lợi nhuận gộp ${fInt(fy.total_gross_profit)} VNĐ (${fTy(fy.total_gross_profit)}, biên gộp ${fPct(fy.gross_margin_pct)}). ` +
+      `Giữa Quý III và Quý IV/2025, lợi nhuận gộp biến động ${fSignedInt(g3.total_delta_gp_vnd)} VNĐ (${fPct(kpis.kGp.pct_change)}), từ ${fTy(g3.gp_q3_vnd)} sang ${fTy(g3.gp_q4_vnd)}. ` +
+      `Kết quả phân rã Shapley giải quyết trực diện tranh luận quản trị giữa khối Kinh doanh và Tài chính: Hiệu ứng Biên lợi nhuận (Margin Effect = ${fSignedTy(g3.margin_effect_vnd)}) chiếm ${fPct(g3.margin_effect_share_pct, 2)} tổng biến động, so với Hiệu ứng Doanh thu (Revenue Effect = ${fSignedTy(g3.revenue_effect_vnd)}, ${fPct(g3.revenue_effect_share_pct, 2)}). ` +
+      `Các điểm nóng đóng góp lớn nhất trên từng chiều độc lập gồm: Kênh ${topCh.channel || "—"} (${fPct(topCh.contribution_share_pct, 2)}), Nhóm ${topCat.category || "—"} (${fPct(topCat.contribution_share_pct, 2)})${secondCat.category ? ` & ${secondCat.category} (${fPct(secondCat.contribution_share_pct, 2)})` : ""}, Vùng ${topReg.region || "—"} (${fPct(topReg.contribution_share_pct, 2)}), Cửa hàng ${topStore.store_id || "—"} (${fPct(topStore.contribution_share_pct, 2)}) và Phân khúc ${topSeg.segment || "—"} (${fPct(topSeg.contribution_share_pct, 2)}).`;
 
     const edaMeanMedianNote =
-      `Trên tập ${fInt(rs.n)} giao dịch COMPLETED (${fPct(m.eda.completed_pct_of_clean)} tổng clean.csv), doanh thu bình quân Mean = ${fNum(rs.mean, 2)} VNĐ cao hơn Trung vị Median = ${fNum(rs.median, 2)} VNĐ (chênh lệch +${fNum(rs.mean - rs.median, 2)} VNĐ, độ lệch Skewness = +${rs.skewness}). ` +
-      `Nguyên nhân trực tiếp là phân phối lệch phải mạnh do hai tầng giá trị đặc thù của bán lẻ công nghệ: (i) khoảng cách đơn giá lớn giữa phụ kiện phổ thông (P25 = ${fInt(rs.p25)} VNĐ) và thiết bị giá trị cao như LAPTOP/PHONE (P75 = ${fInt(rs.p75)} VNĐ), và (ii) ${rs.outlier_completed_count} đơn sỉ ngoại lai hợp lệ (số lượng 20–150 sp, Max = ${fInt(rs.max)} VNĐ) kéo đuôi phải lên cao. ` +
-      `Độ lệch chuẩn mẫu (ddof = 1) đạt ${fNum(rs.std_ddof1, 2)} VNĐ (khi loại ngoại lai còn ${fNum(rs.non_outlier_std_ddof1, 2)} VNĐ), phản ánh mức phân tán rộng tự nhiên giữa đơn bán lẻ đại trà và đơn doanh nghiệp/khách sỉ.`;
+      `Trên tập ${fInt(rs.n)} giao dịch COMPLETED (${fPct(m.eda.completed_pct_of_clean)} tổng clean.csv) của ${bizName}, doanh thu bình quân Mean = ${fNum(rs.mean, 2)} VNĐ cao hơn Trung vị Median = ${fNum(rs.median, 2)} VNĐ (chênh lệch +${fNum(rs.mean - rs.median, 2)} VNĐ, độ lệch Skewness = +${rs.skewness}). ` +
+      `Nguyên nhân trực tiếp là phân phối lệch phải mạnh do hai tầng giá trị đặc thù của ngành ${indLabel}: (i) khoảng cách đơn giá giữa nhóm hàng phổ thông (P25 = ${fInt(rs.p25)} VNĐ) và nhóm sản phẩm giá trị cao (P75 = ${fInt(rs.p75)} VNĐ), và (ii) ${rs.outlier_completed_count} đơn sỉ ngoại lai hợp lệ (Max = ${fInt(rs.max)} VNĐ) kéo đuôi phải lên cao. ` +
+      `Độ lệch chuẩn mẫu (ddof = 1) đạt ${fNum(rs.std_ddof1, 2)} VNĐ (khi loại ngoại lai còn ${fNum(rs.non_outlier_std_ddof1, 2)} VNĐ), phản ánh mức phân tán tự nhiên giữa đơn bán lẻ đại trà và đơn doanh nghiệp/khách sỉ.`;
 
     const edaCorrNote =
       `Kiểm định trên toàn bộ n_pairs = ${fInt(corr.n_pairs)} giao dịch COMPLETED có doanh thu > 0 cho thấy mối liên hệ nghịch biến rất mạnh giữa discount_rate và gross_margin: Spearman ρ = ${corr.spearman_rho} và Pearson r = ${corr.pearson_r}, với ${fInt(corr.negative_margin_count)} giao dịch bị lỗ gộp (gross_margin < 0%). ` +
@@ -749,25 +855,29 @@
     ];
 
     const action1 = {
-      title: "Hành động 1 — Thiết lập trần chiết khấu theo biên tối thiểu & chặn bán lỗ gộp trên kênh trực tuyến",
+      title: tenant.is_demo
+        ? "Hành động 1 — Thiết lập trần chiết khấu theo biên tối thiểu & chặn bán lỗ gộp trên kênh trực tuyến"
+        : `Hành động 1 (${indProfile.shortTitle}) — Thiết lập trần chiết khấu & kiểm soát biên tối thiểu cho ${bizName}`,
       rows: [
         [
-          `Toàn bộ giao dịch kênh ${topCh.channel} (chiếm ${fPct(topCh.contribution_share_pct, 2)} ΔGP), ưu tiên vùng ${topReg.region} và các cửa hàng Top 10 kéo giảm (${topStore.store_id}…)`,
-          `Áp dụng quy tắc kiểm soát giá sàn tự động tại POS/sàn TMĐT: giới hạn discount_rate ≤ 15% cho nhóm ${topCat.category}/${secondCat.category} trừ khi có phê duyệt cấp GĐ; tách ngân sách trợ giá sàn khỏi giá bán niêm yết; chặn duyệt đơn có biên dự kiến < 0%.`,
-          `Mục tiêu: Đưa biên LNG kênh ${topCh.channel} hồi phục từ ${fPct(topCh.gross_margin_q4_pct)} lên ≥ 12.5% và giảm đơn lỗ gộp từ ${fInt(corr.negative_margin_count)} đơn xuống < 1% tổng đơn.\nGuardrail: Tỷ lệ hủy đơn (CANCELLED) không tăng quá +1.5 điểm % và doanh thu kênh không giảm quá 8% so với Q4.`,
-          `Rủi ro giảm sức cạnh tranh giá trong mùa Flash Sale sàn TMĐT và khách hàng nhạy cảm giá rời bỏ sang đối thủ; dữ liệu hiện tại chưa có chi phí hoa hồng sàn/marketing ròng nên cần đối chiếu thêm trước khi khóa trần vĩnh viễn.`,
+          `Toàn bộ giao dịch kênh ${topCh.channel || "trọng điểm"} (chiếm ${fPct(topCh.contribution_share_pct, 2)} ΔGP), ưu tiên vùng ${topReg.region || "—"} và Top 10 cửa hàng kéo giảm (${topStore.store_id || "—"}…)`,
+          `Trọng tâm ngành ${indLabel}: tối ưu ${indProfile.discountFocus}. Áp dụng quy tắc giá sàn tự động: giới hạn discount_rate ≤ 15% cho nhóm ${topCat.category || "chủ lực"}/${secondCat.category || "—"} trừ khi có phê duyệt cấp GĐ; chặn duyệt đơn có biên dự kiến < 0%.`,
+          `Mục tiêu: Đưa biên LNG kênh ${topCh.channel || "—"} hồi phục từ ${fPct(topCh.gross_margin_q4_pct)} lên ≥ 12.5% và giảm đơn lỗ gộp từ ${fInt(corr.negative_margin_count)} đơn xuống < 1% tổng đơn.\nGuardrail: Tỷ lệ hủy đơn (CANCELLED) không tăng quá +1.5 điểm % và doanh thu kênh không giảm quá 8% so với Q4.`,
+          `Rủi ro giảm sức cạnh tranh giá trong các đợt khuyến mãi cao điểm của ngành ${indLabel}; dữ liệu hiện tại chưa có chi phí hoa hồng sàn/marketing ròng nên cần đối chiếu thêm trước khi khóa trần vĩnh viễn.`,
         ],
       ],
     };
 
     const action2 = {
-      title: "Hành động 2 — Tái cơ cấu danh mục bán kèm (Bundle Mix) & Gắn KPI biên gộp cho quản lý cửa hàng",
+      title: tenant.is_demo
+        ? "Hành động 2 — Tái cơ cấu danh mục bán kèm (Bundle Mix) & Gắn KPI biên gộp cho quản lý cửa hàng"
+        : `Hành động 2 (${indProfile.shortTitle}) — Tối ưu cơ cấu danh mục & chuẩn hóa KPI biên gộp theo cửa hàng`,
       rows: [
         [
-          `Nhóm hàng chủ lực ${topCat.category} & ${secondCat.category} kết hợp nhóm biên cao ACCESSORY trên kênh STORE & WEB; toàn bộ 30 cửa hàng (trọng tâm ${topReg.region})`,
-          `Triển khai gói combo ${topCat.category}/${secondCat.category} + ACCESSORY thay vì giảm giá trực tiếp bằng tiền mặt; bổ sung KPI "Lợi nhuận gộp thực đạt & Biên LNG" song hành cùng doanh thu khi đánh giá chỉ tiêu cửa hàng; chuẩn hóa phân loại sự kiện SUPPORT (tách lỗi kỹ thuật vs. hướng dẫn sử dụng).`,
-          `Mục tiêu: Nâng tỷ trọng doanh thu phụ kiện biên cao thêm +3–4 điểm %, cải thiện biên LNG toàn công ty từ ${fPct(kpis.kGm.q4_2025)} lên ≥ 14.5% trong 2 quý.\nGuardrail: AOV duy trì ≥ ${fTr(fy.aov_completed, 1)}/đơn; tỷ lệ hoàn trả (RETURNED) và tỷ lệ SUPPORT của ${topWar.category} không vượt ngưỡng ${fPct(topWar.warranty_support_rate_2025_pct)}.`,
-          `Rủi ro tồn kho phụ kiện tăng nếu thiết kế combo thiếu hấp dẫn; dữ liệu SUPPORT hiện tại có độ trễ ghi nhận ở đơn cuối quý và event_score chỉ là điểm giả lập nên tuyệt đối không gắn vào KPI thưởng/phạt nhân viên.`,
+          `Nhóm hàng chủ lực ${topCat.category || "—"} & ${secondCat.category || "—"} kết hợp nhóm biên cao trên kênh STORE & WEB; toàn bộ mạng lưới cửa hàng ${bizName}`,
+          `Trọng tâm ngành ${indLabel}: ${indProfile.mixFocus}. Bổ sung KPI "Lợi nhuận gộp thực đạt & Biên LNG" song hành cùng doanh thu khi đánh giá chỉ tiêu cửa hàng; tách bạch sự kiện SUPPORT (${indProfile.supportNote}) khỏi lỗi sản phẩm.`,
+          `Mục tiêu: Nâng tỷ trọng nhóm hàng biên cao thêm +3–4 điểm %, cải thiện biên LNG toàn công ty từ ${fPct(kpis.kGm.q4_2025)} lên ≥ 14.5% trong 2 quý.\nGuardrail: AOV duy trì ≥ ${fTr(fy.aov_completed, 1)}/đơn; tỷ lệ hoàn trả (RETURNED) và tỷ lệ SUPPORT của ${topWar.category || "—"} không vượt ngưỡng ${fPct(topWar.warranty_support_rate_2025_pct)}.`,
+          `Rủi ro tồn kho nhóm hàng bán kèm tăng nếu thiết kế gói chưa sát nhu cầu ngành ${indLabel}; dữ liệu SUPPORT có độ trễ ghi nhận ở đơn cuối quý và event_score là điểm giả lập nên tuyệt đối không gắn vào KPI thưởng/phạt nhân viên.`,
         ],
       ],
     };
@@ -804,16 +914,16 @@
   // --------------------------------------------------------------------------
   // EXPORT #1: WORD (.DOCX) GENERATOR WITH EMBEDDED 2X PNG CHARTS & TABLES
   // --------------------------------------------------------------------------
-  async function exportWordDocx(session, qa, replayState) {
+  async function exportWordDocx(session, qa, replayState, tenant) {
     if (!session || !session.ok) {
       alert("Vui lòng chạy Agent (4 Skills) trước khi xuất báo cáo Word.");
       return;
     }
 
-    setExportStatus("Đang tải thư viện Word & chụp 7 ảnh Dashboard sắc nét (2x)...", true);
+    setExportStatus("Đang tải thư viện Word & chụp 8 ảnh Dashboard sắc nét (2x)...", true);
     try {
       const docx = await ensureDocxLib();
-      const model = buildReportModel(session, qa, replayState);
+      const model = buildReportModel(session, qa, replayState, tenant);
       const nar = buildNarratives(model);
       const visuals = await captureAllVisuals(model);
 
@@ -998,7 +1108,7 @@
         ];
       };
 
-      const { g1, g2, g3, fy, q34, rs, corr, decomp, warranty, testCases, qa: qaData, replaySummary } = model;
+      const { g1, g2, g3, fy, q34, rs, corr, decomp, warranty, testCases, qa: qaData, replaySummary, tenant: tInfo, indProfile } = model;
 
       // Helper for Decomposition Table (with 0 VNĐ reconciliation footer)
       const makeDecompTable = (dimTitle, rows, labelFn, totalCountOverride = null) => {
@@ -1038,21 +1148,30 @@
       const children = [];
 
       // ================= COVER PAGE =================
+      const coverKicker = tInfo.is_demo
+        ? "HỌC PHẦN PHÂN TÍCH DỮ LIỆU KINH DOANH — DA301 (ĐỀ 01)"
+        : `NỀN TẢNG DATA ANALYTICS AI AGENT · LĨNH VỰC: ${tInfo.industry_label.toUpperCase()}`;
+      const coverMainTitle = tInfo.is_demo
+        ? "BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN BÁN LẺ CÔNG NGHỆ"
+        : `BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN — ${indProfile.shortTitle.toUpperCase()}`;
+
       children.push(
-        pText("HỌC PHẦN PHÂN TÍCH DỮ LIỆU KINH DOANH — DA301 (ĐỀ 01)", { size: 20, bold: true, color: C_INDIGO, align: AlignmentType.CENTER, before: 600, after: 140 }),
-        pText("BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN BÁN LẺ CÔNG NGHỆ", { size: 38, bold: true, color: C_NAVY, align: AlignmentType.CENTER, before: 120, after: 80 }),
-        pText("CÔNG TY BÁN LẺ CÔNG NGHỆ MINH QUANG", { size: 30, bold: true, color: C_INDIGO, align: AlignmentType.CENTER, before: 0, after: 180 }),
-        pText('Câu hỏi quản trị trung tâm: "Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV/2025?"', {
+        pText(coverKicker, { size: 20, bold: true, color: C_INDIGO, align: AlignmentType.CENTER, before: 600, after: 140 }),
+        pText(coverMainTitle, { size: 36, bold: true, color: C_NAVY, align: AlignmentType.CENTER, before: 120, after: 80 }),
+        pText(tInfo.business_name.toUpperCase(), { size: 28, bold: true, color: C_INDIGO, align: AlignmentType.CENTER, before: 0, after: 180 }),
+        pText(`Câu hỏi quản trị trung tâm: "${indProfile.question}"`, {
           size: 21,
           italics: true,
           color: C_MUTED,
           align: AlignmentType.CENTER,
           before: 40,
-          after: 360,
+          after: 320,
         }),
         makeTable(
-          ["Thông tin phiên thực thi (Live Session Metadata)", "Giá trị thực tế"],
+          ["Thông tin doanh nghiệp & phiên thực thi (Multi-Tenant Metadata)", "Giá trị thực tế"],
           [
+            ["Doanh nghiệp đăng nhập", `${tInfo.business_name} (${tInfo.email || "—"})`],
+            ["Lĩnh vực kinh doanh", `${tInfo.industry_label} · Workspace: ${tInfo.workspace_id}`],
             ["Mã phiên xử lý (Session ID)", session.session_id],
             ["Thời điểm xuất báo cáo", model.exportedAt],
             ["Nguồn dữ liệu đầu vào", session.source_label],
@@ -1310,9 +1429,9 @@
       );
 
       const doc = new Document({
-        creator: "MinhQuang AI Data Analytics Agent (DA301 Đề 01)",
-        title: "Báo Cáo Chẩn Đoán Biên Lợi Nhuận Bán Lẻ Công Nghệ — Công Ty Minh Quang (DA301 Đề 01)",
-        description: `Phiên chạy thực tế ${session.session_id}`,
+        creator: `${tInfo.business_name} — Data Analytics AI Agent`,
+        title: `${coverMainTitle} — ${tInfo.business_name}`,
+        description: `Workspace ${tInfo.workspace_id} · Phiên chạy thực tế ${session.session_id}`,
         sections: [
           {
             properties: {
@@ -1327,7 +1446,7 @@
                     alignment: AlignmentType.RIGHT,
                     children: [
                       new TextRun({
-                        text: `MinhQuang AI · Báo cáo Chẩn đoán Biên LN (DA301 Đề 01) · Phiên ${session.session_id}`,
+                        text: `${tInfo.business_name} · ${tInfo.industry_label} · Phiên ${session.session_id}`,
                         font: FONT,
                         size: 16,
                         color: C_MUTED,
@@ -1358,7 +1477,9 @@
       });
 
       const blob = await Packer.toBlob(doc);
-      const fname = `Bao_Cao_MinhQuang_DA301_${session.session_id}.docx`;
+      const fname = tInfo.is_demo
+        ? `Bao_Cao_MinhQuang_DA301_${session.session_id}.docx`
+        : `Bao_Cao_${slugifyFilePart(tInfo.business_name)}_${session.session_id}.docx`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1380,15 +1501,15 @@
   // --------------------------------------------------------------------------
   // EXPORT #2: PRINT-READY A4 PDF REPORT (@media print)
   // --------------------------------------------------------------------------
-  async function exportPrintPdf(session, qa, replayState) {
+  async function exportPrintPdf(session, qa, replayState, tenant) {
     if (!session || !session.ok) {
       alert("Vui lòng chạy Agent (4 Skills) trước khi xuất báo cáo PDF.");
       return;
     }
 
-    setExportStatus("Đang kết xuất 7 biểu đồ 2x và dàn trang chuẩn A4 cho bản in PDF...", true);
+    setExportStatus("Đang kết xuất 8 biểu đồ 2x và dàn trang chuẩn A4 cho bản in PDF...", true);
     try {
-      const model = buildReportModel(session, qa, replayState);
+      const model = buildReportModel(session, qa, replayState, tenant);
       const nar = buildNarratives(model);
       const visuals = await captureAllVisuals(model);
 
@@ -1400,7 +1521,7 @@
         document.body.appendChild(root);
       }
 
-      const { g1, g2, g3, fy, q34, rs, corr, decomp, warranty, testCases, qa: qaData, replaySummary } = model;
+      const { g1, g2, g3, fy, q34, rs, corr, decomp, warranty, testCases, qa: qaData, replaySummary, tenant: tInfo, indProfile } = model;
 
       const renderHtmlTable = (headers, rows, numCols = [], hasTotal = false) => {
         const numSet = new Set(numCols);
@@ -1464,14 +1585,15 @@
       root.innerHTML = `
         <!-- TRANG BÌA -->
         <section class="pr-cover">
-          <div class="pr-cover-kicker">HỌC PHẦN PHÂN TÍCH DỮ LIỆU KINH DOANH · DA301 (ĐỀ 01)</div>
-          <h1>BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN BÁN LẺ CÔNG NGHỆ</h1>
-          <div class="pr-cover-sub">CÔNG TY BÁN LẺ CÔNG NGHỆ MINH QUANG</div>
-          <p class="pr-cover-q">"Những cửa hàng, kênh và nhóm sản phẩm nào đóng góp nhiều nhất vào thay đổi lợi nhuận gộp giữa Quý III và Quý IV/2025?"</p>
+          <div class="pr-cover-kicker">${escHtml(tInfo.is_demo ? "HỌC PHẦN PHÂN TÍCH DỮ LIỆU KINH DOANH · DA301 (ĐỀ 01)" : `MULTI-TENANT AI AGENT · LĨNH VỰC: ${tInfo.industry_label.toUpperCase()}`)}</div>
+          <h1>${escHtml(tInfo.is_demo ? "BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN BÁN LẺ CÔNG NGHỆ" : `BÁO CÁO CHẨN ĐOÁN BIÊN LỢI NHUẬN — ${indProfile.shortTitle.toUpperCase()}`)}</h1>
+          <div class="pr-cover-sub">${escHtml(tInfo.business_name.toUpperCase())}</div>
+          <p class="pr-cover-q">"${escHtml(indProfile.question)}"</p>
           ${renderHtmlTable(
-            ["Thông tin phiên chạy thật (Live Session Metadata)", "Giá trị"],
+            ["Thông tin doanh nghiệp & phiên chạy thật (Multi-Tenant Metadata)", "Giá trị"],
             [
-              ["Mã phiên (Session ID)", session.session_id],
+              ["Doanh nghiệp & Lĩnh vực", `${tInfo.business_name} · ${tInfo.industry_label}`],
+              ["Không gian & Mã phiên", `Workspace ${tInfo.workspace_id} · Session ${session.session_id}`],
               ["Thời gian xuất báo cáo", model.exportedAt],
               ["Nguồn dữ liệu đầu vào", session.source_label],
               ["Tổng dòng thô đã xử lý", `${fInt(g1.raw_rows)} dòng (Clean: ${fInt(g1.clean_rows)} | Cách ly: ${fInt(g1.quarantine_rows)} | Trùng: ${fInt(g1.duplicate_rows)})`],
@@ -1696,6 +1818,8 @@
 
   // Expose public API for app.js
   window.MinhQuangReportExporter = {
+    INDUSTRY_PROFILES,
+    normalizeTenant,
     exportWordDocx,
     exportPrintPdf,
     buildReportModel,

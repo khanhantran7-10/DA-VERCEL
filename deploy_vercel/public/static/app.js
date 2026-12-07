@@ -1,5 +1,17 @@
-/* MinhQuang AI — Zero-Data Initial State & 4-Tier Overview Interactive Controller */
+/* MinhQuang / Multi-Tenant Enterprise AI — Auth Gate, Zero-Data & 4-Tier Overview Controller */
 
+const TENANT_STORAGE_KEY = "mq_saas_bi_tenant_v1";
+const DEMO_MINHQUANG_TENANT = {
+  business_name: "Công ty Bán lẻ Công nghệ Minh Quang",
+  industry_key: "tech_retail",
+  industry_label: "Bán lẻ Công nghệ & Điện tử",
+  industry_icon: "💻",
+  email: "demo@minhquang.vn",
+  workspace_id: "ws_minhquang_de01",
+  is_demo: true,
+};
+
+let currentTenant = null; // Multi-tenant workspace state (null = show Auth Gate!)
 let currentSession = null; // Default NULL (Zero-Data initial state; preserved on Fail-safe!)
 let latestQaSummary = null;
 let latestReplayResult = null;
@@ -22,6 +34,157 @@ const PLOTLY_BASE_LAYOUT = {
   yaxis: { gridcolor: "rgba(148,163,184,0.18)", zerolinecolor: "rgba(148,163,184,0.3)" },
   hoverlabel: { bgcolor: "#0f172a", bordercolor: "#635bff", font: { color: "#ffffff", size: 12 } },
 };
+
+// ============================================================================
+// MULTI-TENANT AUTH GATE, DYNAMIC BRANDING & SAMPLE CSV GENERATOR
+// ============================================================================
+function generateWorkspaceId(bizName) {
+  const slug = String(bizName || "biz")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .replace(/[^a-zA-Z0-9]+/g, "")
+    .toLowerCase()
+    .slice(0, 10) || "biz";
+  const rand = Math.random().toString(16).slice(2, 8);
+  return `ws_${slug}_${rand}`;
+}
+
+function getShortBrandName(fullName) {
+  const cleaned = String(fullName || "Enterprise")
+    .replace(/^Công\s+ty\s+(CP|Cổ\s+phần|TNHH|Bán\s+lẻ\s+Công\s+nghệ|Thời\s+trang)?\s*/i, "")
+    .trim();
+  const base = cleaned || fullName;
+  return base.length > 16 ? `${base.slice(0, 15)}…` : base;
+}
+
+function saveTenantSession(tenant, remember) {
+  try {
+    localStorage.removeItem(TENANT_STORAGE_KEY);
+    sessionStorage.removeItem(TENANT_STORAGE_KEY);
+    const payload = JSON.stringify(tenant);
+    if (remember) localStorage.setItem(TENANT_STORAGE_KEY, payload);
+    else sessionStorage.setItem(TENANT_STORAGE_KEY, payload);
+  } catch (_) {}
+}
+
+function loadStoredTenantSession() {
+  try {
+    const raw = sessionStorage.getItem(TENANT_STORAGE_KEY) || localStorage.getItem(TENANT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.business_name ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function clearStoredTenantSession() {
+  try {
+    localStorage.removeItem(TENANT_STORAGE_KEY);
+    sessionStorage.removeItem(TENANT_STORAGE_KEY);
+  } catch (_) {}
+}
+
+function applyTenantBranding(tenant) {
+  const exp = window.MinhQuangReportExporter;
+  const norm = exp ? exp.normalizeTenant(tenant) : tenant;
+  const prof = exp && exp.INDUSTRY_PROFILES ? exp.INDUSTRY_PROFILES[norm.industry_key] || exp.INDUSTRY_PROFILES.tech_retail : null;
+
+  document.title = `${norm.business_name} — AI Data Analytics Agent`;
+  document.getElementById("sidebarBrandName").textContent = norm.is_demo ? "MinhQuang" : getShortBrandName(norm.business_name);
+  document.getElementById("sidebarBrandIndustry").textContent = `${norm.industry_icon} ${prof ? prof.shortTitle : norm.industry_label}`;
+  document.getElementById("headerTenantName").textContent = norm.business_name;
+  document.getElementById("headerTenantIndustry").textContent = `${norm.industry_icon} ${norm.industry_label}`;
+  document.getElementById("sidebarSessionMeta").textContent = `Workspace ${norm.workspace_id} · Chưa chạy phiên`;
+
+  document.getElementById("launcherIndustryBadge").textContent = norm.is_demo
+    ? `DA301 · ĐỀ 01 · ${norm.industry_icon} ${norm.industry_label.toUpperCase()}`
+    : `${norm.industry_icon} ${norm.industry_label.toUpperCase()} · WORKSPACE ${norm.workspace_id.toUpperCase()}`;
+  document.getElementById("launcherTitle").textContent = `${norm.business_name} — Data Analytics AI Agent`;
+  document.getElementById("launcherSub").innerHTML = prof
+    ? `Câu hỏi quản trị trọng tâm (${norm.industry_label}): <em>"${prof.question}"</em>`
+    : `Chọn nguồn dữ liệu để kích hoạt 4 Skills phân tích thực tế trong phiên cách ly.`;
+
+  // Default radio selection: Demo -> De 01, Custom Enterprise -> Upload CSV (still allows switching freely!)
+  const defaultSource = norm.is_demo ? "de01" : "upload";
+  const radio = document.querySelector(`input[name="dataSource"][value="${defaultSource}"]`);
+  if (radio) radio.checked = true;
+  document.getElementById("optDe01").classList.toggle("selected", defaultSource === "de01");
+  document.getElementById("optUpload").classList.toggle("selected", defaultSource === "upload");
+}
+
+function enterTenantWorkspace(tenant, remember = true) {
+  currentTenant = tenant;
+  saveTenantSession(tenant, remember);
+  document.getElementById("authErrorBox").innerHTML = "";
+  document.getElementById("authGateScreen").classList.add("is-hidden");
+  document.getElementById("appShell").classList.remove("is-hidden");
+
+  // Always start in clean Zero-Data state (no auto-run!)
+  resetSession();
+  applyTenantBranding(tenant);
+}
+
+function logoutTenant() {
+  resetSession();
+  currentTenant = null;
+  clearStoredTenantSession();
+  document.getElementById("appShell").classList.add("is-hidden");
+  document.getElementById("authGateScreen").classList.remove("is-hidden");
+  document.title = "Enterprise Data Analytics AI Agent — Multi-Tenant SaaS BI";
+}
+
+function showAuthError(msg) {
+  document.getElementById("authErrorBox").innerHTML = `<div class="alert alert-danger" style="margin-top:12px;">${msg}</div>`;
+}
+
+function downloadStandardSampleCsv() {
+  const headers = [
+    "record_id", "record_date", "store_id", "product_id", "customer_id",
+    "channel", "quantity", "unit_price", "unit_cost", "discount_rate", "status", "warranty_days",
+  ];
+  const sampleRows = [
+    // Q3 2025 healthy margin orders
+    ["ENT-Q3-001", "2025-07-05", "U001", "P001", "C00001", "STORE", 2, 18500000, 14800000, 0.04, "COMPLETED", 365],
+    ["ENT-Q3-002", "2025-07-12", "U002", "P005", "C00002", "WEB", 1, 22000000, 17600000, 0.05, "COMPLETED", 365],
+    ["ENT-Q3-003", "2025-07-19", "U011", "P010", "C00003", "MARKETPLACE", 3, 12500000, 9800000, 0.08, "COMPLETED", 365],
+    ["ENT-Q3-004", "2025-07-26", "U021", "P020", "C00004", "STORE", 4, 4200000, 3100000, 0.03, "COMPLETED", 180],
+    ["ENT-Q3-005", "2025-08-04", "U023", "P002", "C00005", "MARKETPLACE", 2, 19500000, 15600000, 0.07, "COMPLETED", 365],
+    ["ENT-Q3-006", "2025-08-11", "U020", "P012", "C00006", "WEB", 2, 14000000, 10900000, 0.05, "COMPLETED", 365],
+    ["ENT-Q3-007", "2025-08-18", "U003", "P025", "C00007", "STORE", 5, 2900000, 2100000, 0.02, "COMPLETED", 180],
+    ["ENT-Q3-008", "2025-08-25", "U015", "P008", "C00008", "MARKETPLACE", 2, 16800000, 13400000, 0.06, "COMPLETED", 365],
+    ["ENT-Q3-009", "2025-09-03", "U025", "P003", "C00009", "STORE", 2, 21000000, 16800000, 0.04, "COMPLETED", 365],
+    ["ENT-Q3-010", "2025-09-14", "U017", "P015", "C00010", "WEB", 3, 9500000, 7400000, 0.05, "COMPLETED", 365],
+    ["ENT-Q3-011", "2025-09-21", "U008", "P001", "C00011", "MARKETPLACE", 1, 18500000, 14800000, 0.06, "CANCELLED", 365],
+    ["ENT-Q3-012", "2025-09-28", "U029", "P004", "C00012", "STORE", 25, 4200000, 3200000, 0.05, "COMPLETED", 180],
+    // Q4 2025 deeper discounting compressing gross margin
+    ["ENT-Q4-001", "2025-10-05", "U023", "P001", "C00013", "MARKETPLACE", 2, 18500000, 14800000, 0.22, "COMPLETED", 365],
+    ["ENT-Q4-002", "2025-10-12", "U020", "P005", "C00014", "MARKETPLACE", 1, 22000000, 17600000, 0.24, "COMPLETED", 365],
+    ["ENT-Q4-003", "2025-10-19", "U011", "P010", "C00015", "MARKETPLACE", 3, 12500000, 9800000, 0.20, "COMPLETED", 365],
+    ["ENT-Q4-004", "2025-10-27", "U001", "P020", "C00016", "STORE", 3, 4200000, 3100000, 0.12, "COMPLETED", 180],
+    ["ENT-Q4-005", "2025-11-04", "U025", "P002", "C00017", "WEB", 2, 19500000, 15600000, 0.18, "COMPLETED", 365],
+    ["ENT-Q4-006", "2025-11-11", "U017", "P012", "C00018", "MARKETPLACE", 2, 14000000, 10900000, 0.25, "COMPLETED", 365],
+    ["ENT-Q4-007", "2025-11-19", "U002", "P025", "C00019", "STORE", 4, 2900000, 2100000, 0.10, "COMPLETED", 180],
+    ["ENT-Q4-008", "2025-11-26", "U015", "P008", "C00020", "MARKETPLACE", 2, 16800000, 13400000, 0.21, "COMPLETED", 365],
+    ["ENT-Q4-009", "2025-12-04", "U003", "P003", "C00021", "WEB", 2, 21000000, 16800000, 0.16, "COMPLETED", 365],
+    ["ENT-Q4-010", "2025-12-12", "U021", "P015", "C00022", "MARKETPLACE", 3, 9500000, 7400000, 0.22, "COMPLETED", 365],
+    ["ENT-Q4-011", "2025-12-18", "U008", "P001", "C00023", "STORE", 1, 18500000, 14800000, 0.14, "RETURNED", 365],
+    // 1 intentional duplicate + 1 intentional invalid row to demonstrate Gate 1 live!
+    ["ENT-Q4-010", "2025-12-12", "U021", "P015", "C00022", "MARKETPLACE", 3, 9500000, 7400000, 0.22, "COMPLETED", 365],
+    ["ENT-ERR-001", "2025-12-20", "U001", "P001", "C00024", "WEB", -2, 18500000, 14800000, 0.10, "COMPLETED", 365],
+  ];
+  const csv = "\uFEFF" + [headers.join(","), ...sampleRows.map((r) => r.join(","))].join("\n") + "\n";
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "mau_du_lieu_giao_dich_chuan.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 // ============================================================================
 // ZERO-DATA VISIBILITY & RESET CONTROLLER
@@ -50,7 +213,9 @@ function applyResultVisibility(hasResult) {
   });
 
   if (!hasResult) {
-    document.getElementById("sidebarSessionMeta").textContent = "Chưa chạy phiên · Pure Python Decimal";
+    document.getElementById("sidebarSessionMeta").textContent = currentTenant
+      ? `Workspace ${currentTenant.workspace_id} · Chưa chạy phiên`
+      : "Chưa chạy phiên · Pure Python Decimal";
     const statusEl = document.getElementById("exportStatusText");
     if (statusEl) statusEl.textContent = 'Hãy bấm "Chạy Agent" để tạo phiên chạy thực tế trước khi xuất báo cáo.';
   }
@@ -507,7 +672,7 @@ function renderOverviewTiers(data) {
 
   // --- TẦNG 3: 3 Insights & 2 Actions, Decomp Table, Warranty Table, Full-Width Log ---
   if (window.MinhQuangReportExporter) {
-    const model = window.MinhQuangReportExporter.buildReportModel(data, latestQaSummary, latestReplayResult);
+    const model = window.MinhQuangReportExporter.buildReportModel(data, latestQaSummary, latestReplayResult, currentTenant);
     const nar = window.MinhQuangReportExporter.buildNarratives(model);
     document.getElementById("overviewInsightsList").innerHTML = nar.insights
       .map((txt) => {
@@ -1616,8 +1781,72 @@ async function loadQaSummary() {
 }
 
 // ============================================================================
-// WIRE EVENTS — ZERO-DATA INITIAL STATE (NO AUTO-RUN ON LOAD!)
+// WIRE EVENTS — MULTI-TENANT AUTH GATE + ZERO-DATA INITIAL STATE
 // ============================================================================
+document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".auth-tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const isDemo = btn.dataset.authTab === "demo";
+    document.getElementById("authCustomForm").classList.toggle("is-hidden", isDemo);
+    document.getElementById("authDemoForm").classList.toggle("is-hidden", !isDemo);
+    document.getElementById("authErrorBox").innerHTML = "";
+  });
+});
+
+document.getElementById("authCustomForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const bizName = document.getElementById("inpBizName").value.trim();
+  const indKey = document.getElementById("inpIndustry").value;
+  const email = document.getElementById("inpEmail").value.trim();
+  const pass = document.getElementById("inpPass").value;
+  const remember = document.getElementById("chkRememberCustom").checked;
+
+  if (!bizName || !indKey || !email || pass.length < 4) {
+    showAuthError("Vui lòng điền đầy đủ Tên doanh nghiệp, Lĩnh vực kinh doanh, Email/Tài khoản và Mật khẩu (≥ 4 ký tự).");
+    return;
+  }
+
+  const profs = window.MinhQuangReportExporter ? window.MinhQuangReportExporter.INDUSTRY_PROFILES : {};
+  const prof = profs[indKey] || { label: indKey, icon: "🏢" };
+  const tenant = {
+    business_name: bizName,
+    industry_key: indKey,
+    industry_label: prof.label,
+    industry_icon: prof.icon,
+    email,
+    workspace_id: generateWorkspaceId(bizName),
+    is_demo: false,
+  };
+  enterTenantWorkspace(tenant, remember);
+});
+
+const quickDemoLoginHandler = () => {
+  const remember = document.getElementById("chkRememberDemo") ? document.getElementById("chkRememberDemo").checked : true;
+  enterTenantWorkspace({ ...DEMO_MINHQUANG_TENANT }, remember);
+};
+
+document.getElementById("btnQuickDemoFromTabA").addEventListener("click", quickDemoLoginHandler);
+document.getElementById("btnQuickDemoLogin").addEventListener("click", quickDemoLoginHandler);
+
+document.getElementById("authDemoForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = document.getElementById("inpDemoEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("inpDemoPass").value.trim();
+  if (email !== "demo@minhquang.vn" || pass !== "DA301@2026") {
+    showAuthError("Sai thông tin tài khoản Demo. Hãy dùng <code>demo@minhquang.vn</code> / <code>DA301@2026</code> hoặc bấm nút Vào nhanh Demo.");
+    return;
+  }
+  quickDemoLoginHandler();
+});
+
+document.getElementById("btnLogoutTenant").addEventListener("click", logoutTenant);
+document.getElementById("btnDownloadSampleCsv").addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  downloadStandardSampleCsv();
+});
+
 document.getElementById("btnRunAgent").addEventListener("click", () => runAgentPipeline(false));
 document.getElementById("btnQuickRun").addEventListener("click", () => runAgentPipeline(false));
 document.getElementById("btnResetSession").addEventListener("click", resetSession);
@@ -1630,13 +1859,13 @@ document.getElementById("btnDownloadAllCsvJump").addEventListener("click", () =>
 const triggerDocxExport = () => {
   topExportDropdown.classList.remove("open");
   if (window.MinhQuangReportExporter) {
-    window.MinhQuangReportExporter.exportWordDocx(currentSession, latestQaSummary, latestReplayResult);
+    window.MinhQuangReportExporter.exportWordDocx(currentSession, latestQaSummary, latestReplayResult, currentTenant);
   }
 };
 const triggerPdfExport = () => {
   topExportDropdown.classList.remove("open");
   if (window.MinhQuangReportExporter) {
-    window.MinhQuangReportExporter.exportPrintPdf(currentSession, latestQaSummary, latestReplayResult);
+    window.MinhQuangReportExporter.exportPrintPdf(currentSession, latestQaSummary, latestReplayResult, currentTenant);
   }
 };
 ["btnExportDocxTop", "btnExportDocxTab4", "btnExportDocxBottom"].forEach((id) => {
@@ -1648,6 +1877,13 @@ const triggerPdfExport = () => {
   if (b) b.addEventListener("click", triggerPdfExport);
 });
 
-// Initialize clean Zero-Data state (no auto API run of /api/run!)
+// Boot: Restore existing tenant session if remembered, otherwise show Multi-Tenant Auth Gate (Zero-Data!)
 applyResultVisibility(false);
 loadQaSummary();
+const restoredTenant = loadStoredTenantSession();
+if (restoredTenant) {
+  enterTenantWorkspace(restoredTenant, !!localStorage.getItem(TENANT_STORAGE_KEY));
+} else {
+  document.getElementById("appShell").classList.add("is-hidden");
+  document.getElementById("authGateScreen").classList.remove("is-hidden");
+}

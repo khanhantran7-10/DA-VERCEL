@@ -97,6 +97,238 @@ code {
 .beam-2 { bottom: 18%; left: -15%; opacity: 0.55; }
 
 /* ==========================================================================
+   MULTI-TENANT AUTH GATE PORTAL (STEP 0)
+   ========================================================================== */
+.auth-gate {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 760px;
+  padding: 30px 32px 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 246, 255, 0.74) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  box-shadow: var(--shadow-shell);
+}
+
+.auth-hero {
+  margin-bottom: 18px;
+}
+
+.auth-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.auth-kicker {
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--indigo-dark);
+}
+
+.auth-title {
+  margin: 2px 0 0;
+  font-size: 1.42rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.auth-sub {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 18px;
+}
+
+.auth-tab-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.auth-tab-btn.active {
+  background: linear-gradient(135deg, #635bff 0%, #4f86f7 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(99, 91, 255, 0.25);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.req { color: #e11d48; }
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(148, 163, 184, 0.34);
+  background: rgba(255, 255, 255, 0.88);
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  outline: none;
+  transition: all 0.16s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--indigo);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.14);
+}
+
+.remember-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.demo-cred-box {
+  background: rgba(238, 242, 255, 0.82);
+  border: 1px solid rgba(99, 91, 255, 0.28);
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+
+.demo-cred-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #3730a3;
+  margin-bottom: 8px;
+}
+
+.demo-cred-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.auth-foot-note {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.tenant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(99, 91, 255, 0.28);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink);
+  max-width: 310px;
+}
+
+.tenant-pill #headerTenantName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 145px;
+}
+
+.tenant-ind-tag {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #4338ca;
+  background: rgba(99, 91, 255, 0.11);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.upload-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.upload-controls-row .file-input {
+  margin-top: 0;
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.btn-xs {
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
    FLOATING GLASS APP SHELL
    ========================================================================== */
 .app-shell {
@@ -1254,6 +1486,11 @@ pre.log-box {
   .grid-2, .grid-3, .grid-4, .source-options, .funnel-split-layout, .action-meta { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 680px) {
+  .auth-card { padding: 20px 18px; }
+  .auth-tabs, .form-grid-2, .demo-cred-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 580px) {
   .workspace { padding: 12px; }
   .kpi-clean-grid, .skills-bar, .gates-strip, .funnel-stages-3 { grid-template-columns: 1fr; }
@@ -1272,7 +1509,7 @@ pre.log-box {
     overflow: visible !important; font-family: "Segoe UI", "Plus Jakarta Sans", Arial, sans-serif !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
-  .aurora-bg, .app-shell, #reportOffscreenStage { display: none !important; }
+  .aurora-bg, .auth-gate, .app-shell, #reportOffscreenStage { display: none !important; }
   .print-report-root { display: block !important; width: 100% !important; color: #0f172a !important; font-size: 9.5pt !important; line-height: 1.45 !important; }
   .pr-cover { padding: 18pt 12pt 12pt; border: 1.5pt solid #635bff; border-radius: 10pt; background: linear-gradient(145deg, #f8faff 0%, #eef2ff 100%) !important; }
   .pr-cover-kicker { font-size: 9pt; font-weight: 800; color: #4338ca; letter-spacing: 0.06em; text-align: center; margin-bottom: 6pt; }
