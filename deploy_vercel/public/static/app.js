@@ -174,7 +174,13 @@ function downloadStandardSampleCsv() {
     ["ENT-Q4-010", "2025-12-12", "U021", "P015", "C00022", "MARKETPLACE", 3, 9500000, 7400000, 0.22, "COMPLETED", 365],
     ["ENT-ERR-001", "2025-12-20", "U001", "P001", "C00024", "WEB", -2, 18500000, 14800000, 0.10, "COMPLETED", 365],
   ];
-  const csv = "\uFEFF" + [headers.join(","), ...sampleRows.map((r) => r.join(","))].join("\n") + "\n";
+  const escapeCsvCell = (v) => {
+    if (v === null || v === undefined) return "";
+    const s = String(v);
+    if (["nan", "none", "null", "undefined", "infinity"].includes(s.trim().toLowerCase())) return "";
+    return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = "\uFEFF" + [headers, ...sampleRows].map((r) => r.map(escapeCsvCell).join(",")).join("\r\n") + "\r\n";
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1696,25 +1702,37 @@ function renderTab4Downloads(data) {
   badge.className = "badge badge-pass";
   badge.textContent = `Phiên ${sid}`;
 
+  const tenantSlug = currentTenant
+    ? String(currentTenant.is_demo ? "minhquang" : currentTenant.business_name)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .replace(/[^a-zA-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .toLowerCase()
+        .slice(0, 28)
+    : "session";
+
   const files = [
-    ["clean.csv", "Dữ liệu sạch", "CSV"],
-    ["quarantine.csv", "Dữ liệu cách ly", "CSV"],
-    ["duplicates.csv", "Dữ liệu trùng lặp", "CSV"],
-    ["kpi_2025_summary.csv", "Bảng 6 KPI 2025", "CSV"],
-    ["kpi_q3_vs_q4.csv", "So sánh KPI Q3 vs Q4", "CSV"],
-    ["gp_decomp_channel.csv", "Phân rã theo Kênh", "CSV"],
-    ["gp_decomp_category.csv", "Phân rã theo Nhóm SP", "CSV"],
-    ["gp_decomp_region.csv", "Phân rã theo Vùng", "CSV"],
-    ["gp_decomp_store.csv", "Phân rã 30 Cửa hàng", "CSV"],
-    ["gp_decomp_segment.csv", "Phân rã Phân khúc", "CSV"],
-    ["warranty_by_category.csv", "Tỷ lệ bảo hành SUPPORT", "CSV"],
-    ["session_report.md", "Báo cáo phiên chạy", "MD"],
+    ["clean.csv", "Dữ liệu sạch (clean_data.csv)", "CSV", `${tenantSlug}_clean_data.csv`],
+    ["quarantine.csv", "Dữ liệu cách ly (quarantine_data.csv)", "CSV", `${tenantSlug}_quarantine_data.csv`],
+    ["duplicates.csv", "Dữ liệu trùng lặp (duplicates_data.csv)", "CSV", `${tenantSlug}_duplicates_data.csv`],
+    ["master_transactions.csv", "Giao dịch hợp nhất (master_transactions.csv)", "CSV", `${tenantSlug}_master_transactions.csv`],
+    ["kpi_2025_summary.csv", "Bảng 6 KPI 2025", "CSV", `${tenantSlug}_kpi_2025_summary.csv`],
+    ["kpi_q3_vs_q4.csv", "So sánh KPI Q3 vs Q4", "CSV", `${tenantSlug}_kpi_q3_vs_q4.csv`],
+    ["gp_decomp_channel.csv", "Phân rã theo Kênh", "CSV", `${tenantSlug}_gp_decomp_channel.csv`],
+    ["gp_decomp_category.csv", "Phân rã theo Nhóm SP", "CSV", `${tenantSlug}_gp_decomp_category.csv`],
+    ["gp_decomp_region.csv", "Phân rã theo Vùng", "CSV", `${tenantSlug}_gp_decomp_region.csv`],
+    ["gp_decomp_store.csv", "Phân rã 30 Cửa hàng", "CSV", `${tenantSlug}_gp_decomp_store.csv`],
+    ["gp_decomp_segment.csv", "Phân rã Phân khúc", "CSV", `${tenantSlug}_gp_decomp_segment.csv`],
+    ["warranty_by_category.csv", "Tỷ lệ bảo hành SUPPORT", "CSV", `${tenantSlug}_warranty_by_category.csv`],
+    ["session_report.md", "Báo cáo phiên chạy", "MD", `${tenantSlug}_session_report.md`],
   ];
 
   document.getElementById("downloadButtons").innerHTML = files
     .map(
-      ([fn, label, ext]) =>
-        `<a class="dl-card" href="/api/download/${sid}/${fn}" download="${fn}">
+      ([fn, label, ext, outName]) =>
+        `<a class="dl-card" href="/api/download/${sid}/${fn}?tenant=${encodeURIComponent(tenantSlug)}" download="${outName}">
           <span>⬇ ${label}</span>
           <span class="dl-ext">${ext}</span>
         </a>`

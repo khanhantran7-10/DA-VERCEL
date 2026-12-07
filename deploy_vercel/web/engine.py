@@ -220,12 +220,45 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+_CSV_NULL_SENTINELS = {"nan", "none", "null", "undefined", "inf", "-inf", "infinity", "-infinity"}
+
+
+def _sanitize_csv_cell(val: Any) -> str:
+    """Chuan hoa o CSV sach RFC 4180: loai bo NaN/None/null/undefined/Infinity -> '' va khong in ky hieu khoa hoc."""
+    if val is None:
+        return ""
+    if isinstance(val, bool):
+        return "True" if val else "False"
+    if isinstance(val, int):
+        return str(val)
+    if isinstance(val, Decimal):
+        if not val.is_finite():
+            return ""
+        return format_decimal_clean(val)
+    if isinstance(val, float):
+        if math.isnan(val) or math.isinf(val):
+            return ""
+        dec = Decimal(str(val))
+        return format_decimal_clean(dec)
+    s = str(val)
+    if s.strip().lower() in _CSV_NULL_SENTINELS:
+        return ""
+    return s
+
+
 def write_csv_bom(path: Path, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
+        w = csv.DictWriter(
+            f,
+            fieldnames=fieldnames,
+            extrasaction="ignore",
+            quoting=csv.QUOTE_MINIMAL,
+            lineterminator="\r\n",
+        )
         w.writeheader()
-        w.writerows(rows)
+        for row in rows:
+            w.writerow({k: _sanitize_csv_cell(row.get(k, "")) for k in fieldnames})
 
 
 # ==============================================================================
@@ -410,11 +443,15 @@ def execute_data_prep(
         kept = grp[0]
         dedup_kept.append(kept)
         for dup in grp[1:]:
+            d_reason = f"DUPLICATE_RECORD_ID_EQUIVALENT_TO_{kept['source_file']}:row_{kept['source_row_number']}"
             d_out = {
                 "source_file": dup["source_file"],
+                "source_row": dup["source_row_number"],
                 "source_row_number": dup["source_row_number"],
-                "duplicate_reason": f"DUPLICATE_RECORD_ID_EQUIVALENT_TO_{kept['source_file']}:row_{kept['source_row_number']}",
+                "reason": d_reason,
+                "duplicate_reason": d_reason,
                 "kept_source_file": kept["source_file"],
+                "kept_source_row": kept["source_row_number"],
                 "kept_source_row_number": kept["source_row_number"],
                 "normalized_record_id": rid,
             }
@@ -512,7 +549,9 @@ def execute_data_prep(
             reason_counts[combo] += 1
             q_out = {
                 "source_file": r["source_file"],
+                "source_row": r["source_row_number"],
                 "source_row_number": r["source_row_number"],
+                "reason": combo,
                 "quarantine_reason": combo,
             }
             for c in MANDATORY_TX_COLUMNS:
@@ -544,9 +583,15 @@ def execute_data_prep(
 
         status_counts[st] += 1
         m_str = f"{dt_val.year:04d}-{dt_val.month:02d}"
+        gm_str = (
+            format_decimal_clean((Decimal(gp) / Decimal(rev)).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
+            if rev > 0
+            else ""
+        )
         clean.append(
             {
                 "source_file": r["source_file"],
+                "source_row": r["source_row_number"],
                 "source_row_number": r["source_row_number"],
                 "record_id": rid,
                 "record_date": dt_val.isoformat(),
@@ -568,6 +613,7 @@ def execute_data_prep(
                 "revenue": rev,
                 "cogs": cogs,
                 "gross_profit": gp,
+                "gross_margin": gm_str,
             }
         )
 
@@ -1254,20 +1300,26 @@ def _persist_session_artifacts(
 ) -> dict[str, str]:
     session_dir.mkdir(parents=True, exist_ok=True)
     clean_cols = [
-        "source_file", "source_row_number", "record_id", "record_date", "month",
+        "source_file", "source_row", "record_id", "record_date", "month",
         "store_id", "product_id", "customer_id", "channel", "quantity",
         "unit_price", "unit_cost", "discount_rate", "status", "warranty_days",
-        "revenue", "cogs", "gross_profit", "is_valid_outlier", "outlier_note",
+        "revenue", "cogs", "gross_profit", "gross_margin", "is_valid_outlier", "outlier_note",
     ]
-    quar_cols = ["source_file", "source_row_number", "quarantine_reason", *MANDATORY_TX_COLUMNS]
+    quar_cols = ["source_file", "source_row", "reason", *MANDATORY_TX_COLUMNS]
     dup_cols = [
-        "source_file", "source_row_number", "duplicate_reason",
-        "kept_source_file", "kept_source_row_number", "normalized_record_id", *MANDATORY_TX_COLUMNS,
+        "source_file", "source_row", "reason",
+        "kept_source_file", "kept_source_row", "normalized_record_id", *MANDATORY_TX_COLUMNS,
+    ]
+    master_cols = [
+        *clean_cols,
+        "unit_name", "region", "item_name", "category", "segment",
+        "event_count", "has_warranty_support", "event_score_mean",
     ]
 
     write_csv_bom(session_dir / "clean.csv", clean_cols, prep["clean"])
     write_csv_bom(session_dir / "quarantine.csv", quar_cols, prep["quarantine"])
     write_csv_bom(session_dir / "duplicates.csv", dup_cols, prep["duplicates"])
+    write_csv_bom(session_dir / "master_transactions.csv", master_cols, prep["clean"])
 
     if diag["quarterly"]:
         write_csv_bom(session_dir / "kpi_2025_summary.csv", list(diag["quarterly"][0].keys()), diag["quarterly"])
@@ -1336,7 +1388,8 @@ def run_full_agent_session(
     t_start = time.perf_counter()
     data_dir = resolve_data_dir()
     refs = load_reference_catalogs(data_dir)
-    sid = session_id or f"sess_{uuid.uuid4().hex[:10]}"
+    prefix = "sess_up_" if mode == "upload" else "sess_de01_"
+    sid = session_id or f"{prefix}{uuid.uuid4().hex[:8]}"
     session_dir = SESSIONS_ROOT / sid
 
     t0 = time.perf_counter()

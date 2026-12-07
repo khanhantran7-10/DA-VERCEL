@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterator
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -35,6 +35,7 @@ ALLOWED_DOWNLOAD_FILES = {
     "clean.csv",
     "quarantine.csv",
     "duplicates.csv",
+    "master_transactions.csv",
     "kpi_2025_summary.csv",
     "kpi_q3_vs_q4.csv",
     "gp_decomp_store.csv",
@@ -45,6 +46,13 @@ ALLOWED_DOWNLOAD_FILES = {
     "gp_decomp_channel_category.csv",
     "warranty_by_category.csv",
     "session_report.md",
+}
+
+DOWNLOAD_NAME_MAP = {
+    "clean.csv": "clean_data.csv",
+    "quarantine.csv": "quarantine_data.csv",
+    "duplicates.csv": "duplicates_data.csv",
+    "master_transactions.csv": "master_transactions.csv",
 }
 
 app = FastAPI(
@@ -148,23 +156,42 @@ def _file_chunk_iterator(path: Path, chunk_size: int = 65536) -> Iterator[bytes]
 
 
 @app.get("/api/download/{session_id}/{filename}")
-def api_download_artifact(session_id: str, filename: str) -> StreamingResponse:
+def api_download_artifact(
+    session_id: str,
+    filename: str,
+    tenant: str | None = Query(default=None),
+) -> StreamingResponse:
     if filename not in ALLOWED_DOWNLOAD_FILES:
         raise HTTPException(status_code=400, detail=f"Tệp không hợp lệ: {filename}")
     if not session_id.replace("_", "").isalnum():
         raise HTTPException(status_code=400, detail="Mã phiên không hợp lệ.")
 
     target = SESSIONS_ROOT / session_id / filename
-    # Fallback stateless tren Vercel: neu cold start lam mat /tmp, tai tao dung bo De 01 cho session nay
-    if not target.exists():
+    # Chi tai tao tu dong bo De 01 neu dung la phien De 01 (KHONG ghi de phien upload cua doanh nghiep!)
+    if not target.exists() and not session_id.startswith("sess_up_"):
         run_full_agent_session(mode="de01", session_id=session_id)
 
     if not target.exists():
-        raise HTTPException(status_code=404, detail=f"Không tìm thấy tệp {filename} trong phiên {session_id}.")
+        raise HTTPException(
+            status_code=404,
+            detail=f"Không tìm thấy tệp {filename} trong phiên {session_id}. Hãy bấm Chạy Agent lại để tạo tệp phiên mới.",
+        )
+
+    safe_tenant = ""
+    if tenant:
+        cleaned = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in tenant).strip("_")[:32]
+        if cleaned:
+            safe_tenant = f"{cleaned}_"
+
+    base_out = DOWNLOAD_NAME_MAP.get(filename, filename)
+    out_filename = f"{safe_tenant}{base_out}"
 
     media_type = "text/markdown; charset=utf-8" if filename.endswith(".md") else "text/csv; charset=utf-8"
     return StreamingResponse(
         _file_chunk_iterator(target),
         media_type=media_type,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{out_filename}"',
+            "Cache-Control": "no-store",
+        },
     )
